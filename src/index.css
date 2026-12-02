@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #fbeee8;
+  --deepgreen: #034102;
+  --brand: #ff5400;
+  --lime: #d9ff3d;
+  --ink: #111111;
+  --pink: #f9e2e1;
+}
+
+html,
+body {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   STICKY NAV OFFSETS
+   Nav is 64px tall (h-16). Anchor jumps land 100px down so
+   section titles always sit fully below the nav.
+   ============================================================ */
+html {
+  scroll-padding-top: 100px;
+}
+section[id],
+h2 {
+  scroll-margin-top: 100px;
+}
+
+/* first content section after the sticky public nav — never starts under it */
+.nav-safe-top {
+  padding-top: 12px;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: "ss01";
+}
+
+/* ============================================================
+   PAPER GRAIN (Photoshop → SVG feTurbulence data-URI overlay)
+   fractalNoise 0.7 / 2 octaves, multiply at low opacity.
+   ============================================================ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* HALFTONE DOTS — hard-stop radial tiles, flat print dots (no gradient wash) */
+.halftone-paper {
+  background-image: radial-gradient(circle, rgba(251, 238, 232, 0.13) 1px, transparent 1.3px);
+  background-size: 9px 9px;
+}
+.halftone-ink {
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.1) 1px, transparent 1.3px);
+  background-size: 9px 9px;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .container-bk {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
+  }
+  .headline {
+    @apply font-display uppercase leading-[0.95] tracking-tight;
+  }
+  /* risograph misregistration — 1.5px orange layer offset */
+  .misprint {
+    text-shadow: 1.5px 1.5px 0 var(--brand);
+  }
+  .misprint-lime {
+    text-shadow: 1.5px 1.5px 0 var(--lime);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .urdu {
+    font-family: "Noto Nastaliq Urdu", serif;
+    line-height: 1.8;
+  }
+  .script {
+    font-family: Caveat, cursive;
+  }
+
+  /* ---- cards: rough double-ink outline (marker variation) ---- */
+  .card-bk {
+    @apply relative rounded-2xl border-2 border-ink bg-white shadow-hard;
+  }
+  .rough-edge::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid rgba(17, 17, 17, 0.32);
+    border-radius: 18px;
+    transform: rotate(-0.35deg);
+    pointer-events: none;
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-1 hover:shadow-hardlg;
+  }
+
+  /* ---- buttons: screen-printed stickers, uneven shadow, human press ---- */
+  .btn {
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl border-2 border-ink px-5 py-2 text-[15px] font-bold uppercase tracking-wide transition-all duration-100 active:translate-x-[3px] active:translate-y-[4px] active:shadow-press disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0 disabled:active:shadow-uneven;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg;
+  }
+  .btn-secondary {
+    @apply btn bg-white text-ink shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg;
+  }
+  .btn-dark {
+    @apply btn bg-deepgreen text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg;
+  }
+  .btn-lime {
+    @apply btn bg-lime text-ink shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg;
+  }
+  .btn-wa {
+    @apply btn bg-wa text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 py-2 text-[14px] font-bold uppercase tracking-wide transition-all duration-100 active:scale-[0.97];
+  }
+  .btn-sm {
+    @apply min-h-[40px] px-3 text-[13px];
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-hardsm transition-all active:translate-x-[2px] active:translate-y-[3px] active:shadow-none;
+  }
+
+  /* ---- inputs ---- */
+  .input-bk {
+    @apply min-h-[44px] w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink/35 transition-shadow focus:border-brand focus:shadow-input focus:outline-none;
+  }
+  .label-bk {
+    @apply mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink/70;
+  }
+
+  /* ---- pills & badges ---- */
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border-2 border-ink px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider;
+  }
+  /* die-cut sticker: white silhouette border under the ink border */
+  .sticker-cut {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #111111;
+  }
+
+  /* ---- TAPE: semi-transparent beige + grain + torn ends ---- */
+  .tape {
+    position: absolute;
+    height: 24px;
+    width: 96px;
+    background-color: rgba(233, 216, 172, 0.82);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='24' filter='url(%23t)' opacity='0.5'/%3E%3C/svg%3E");
+    background-blend-mode: multiply;
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.2);
+    /* torn ends: jagged polygon clip, no smooth edges */
+    clip-path: polygon(
+      0% 18%, 4% 32%, 1% 55%, 5% 74%, 2% 96%,
+      12% 100%, 30% 94%, 48% 100%, 66% 95%, 84% 100%, 98% 97%,
+      100% 78%, 96% 58%, 99% 38%, 95% 16%, 99% 0%,
+      86% 4%, 68% 0%, 50% 6%, 32% 1%, 14% 5%, 0% 2%
+    );
+  }
+  .tape-lime {
+    background-color: rgba(217, 255, 61, 0.78);
+  }
+  .tape-pink {
+    background-color: rgba(249, 226, 225, 0.9);
+  }
+  .tape-top {
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+  }
+
+  /* ---- peeled corner ---- */
+  .peeled::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-width: 0 34px 34px 0;
+    border-style: solid;
+    border-color: var(--paper) var(--paper) #e9dcc4 var(--deepgreen);
+    filter: drop-shadow(-2px 2px 0 rgba(17, 17, 17, 0.25));
+    border-radius: 0 0 0 14px;
+  }
+
+  /* ---- intentional imperfection: micro-tilts ---- */
+  .tilt-a {
+    transform: rotate(-0.75deg);
+  }
+  .tilt-b {
+    transform: rotate(0.6deg);
+  }
+  .tilt-c {
+    transform: rotate(-0.45deg);
+  }
+  .tilt-d {
+    transform: rotate(1deg);
+  }
+  .tilt-e {
+    transform: rotate(-1.4deg);
+  }
+
+  /* ---- printed tickets & receipt slips: torn edges (clip-path) ----
+     drop-shadow follows the torn silhouette — a hard print shadow, no blur */
+  .torn-top {
+    clip-path: polygon(
+      0% 12px, 4% 5px, 8% 13px, 12% 6px, 16% 12px, 20% 4px, 24% 12px, 28% 6px,
+      32% 13px, 36% 5px, 40% 12px, 44% 6px, 48% 13px, 52% 5px, 56% 12px,
+      60% 6px, 64% 13px, 68% 5px, 72% 12px, 76% 6px, 80% 13px, 84% 5px,
+      88% 12px, 92% 6px, 96% 12px, 100% 5px, 100% 100%, 0% 100%
+    );
+  }
+  .torn-both {
+    clip-path: polygon(
+      0% 10px, 4% 4px, 8% 12px, 12% 5px, 16% 11px, 20% 4px, 24% 12px, 28% 5px,
+      32% 11px, 36% 4px, 40% 12px, 44% 5px, 48% 11px, 52% 4px, 56% 12px,
+      60% 5px, 64% 11px, 68% 4px, 72% 12px, 76% 5px, 80% 11px, 84% 4px,
+      88% 12px, 92% 5px, 96% 11px, 100% 4px,
+      100% calc(100% - 10px), 96% calc(100% - 4px), 92% calc(100% - 12px),
+      88% calc(100% - 5px), 84% calc(100% - 11px), 80% calc(100% - 4px),
+      76% calc(100% - 12px), 72% calc(100% - 5px), 68% calc(100% - 11px),
+      64% calc(100% - 4px), 60% calc(100% - 12px), 56% calc(100% - 5px),
+      52% calc(100% - 11px), 48% calc(100% - 4px), 44% calc(100% - 12px),
+      40% calc(100% - 5px), 36% calc(100% - 11px), 32% calc(100% - 4px),
+      28% calc(100% - 12px), 24% calc(100% - 5px), 20% calc(100% - 11px),
+      16% calc(100% - 4px), 12% calc(100% - 12px), 8% calc(100% - 5px),
+      4% calc(100% - 11px), 0% calc(100% - 4px)
+    );
+  }
+  .ticket-shadow {
+    filter: drop-shadow(3px 4px 0 rgba(17, 17, 17, 0.9));
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* skeleton shimmer */
+.skeleton {
+  @apply animate-pulse rounded-xl bg-ink/10;
+}
