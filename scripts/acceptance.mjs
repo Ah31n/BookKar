@@ -69,10 +69,20 @@ ok(slotsInfo.slots.length >= 12 && slotsInfo.slots[0] === "10:00 AM", "Slot grid
 ok(["11:30 AM", "01:45 PM", "03:15 PM"].every((s) => slotsInfo.booked.includes(s)), "3 seed bookings today (2 confirmed, 1 pending) are locked");
 
 const haircut = slug1.services.find((s) => s.name === "Women Haircut");
-// find a free, future slot today (else use tomorrow)
-const freeToday = slotsInfo.slots.find((s) => !slotsInfo.booked.includes(s) && labelToMinutes(s) * 60 > now.secs);
+
+// find the first bookable slot on a date (skips booked + past slots)
+async function freeSlot(salonId, date) {
+  const info = await api(`/api/salons/${salonId}/slots?date=${date}`);
+  if (info.closed || info.off_day) return null;
+  return (
+    info.slots.find((s) => !info.booked.includes(s) && (date !== today || labelToMinutes(s) * 60 > now.secs)) || null
+  );
+}
+
+const freeToday = await freeSlot(glow.id, today);
 const bookDate = freeToday ? today : tomorrow;
-const bookSlot = freeToday || "10:00 AM";
+const bookSlot = freeToday || (await freeSlot(glow.id, tomorrow));
+ok(!!bookSlot, `Found a bookable slot: ${bookDate} ${bookSlot}`);
 const b1 = await api("/api/bookings", {
   method: "POST",
   body: {
@@ -107,9 +117,11 @@ const ownerLogin = await api("/api/auth/login", { method: "POST", body: { email:
 ok(ownerLogin.session?.role === "owner" && ownerLogin.session?.salonId === glow.id, "Owner login glow@bookkar.pk / demo1234");
 const ownerToken = ownerLogin.token;
 const todayView = await api("/api/owner/bookings?scope=today", { token: ownerToken });
-const mine = todayView.bookings?.find((b) => b.customer_name === "Test Customer" && b.date === bookDate);
-ok(!!mine, "Customer booking appears in Salon Owner Today view");
-ok(todayView.bookings.length >= (bookDate === today ? 4 : 3), "Seed bookings present in Today view");
+const ownerSees = await api("/api/owner/bookings?search=Test%20Customer", { token: ownerToken });
+const mine = ownerSees.bookings?.find((b) => b.date === bookDate && b.customer_name === "Test Customer");
+ok(!!mine, "Customer booking visible in Salon Owner dashboard");
+if (bookDate === today) ok(todayView.bookings.some((b) => b.id === b1.booking.id), "Booking appears in the TODAY view (same-day booking)");
+ok(todayView.bookings.length >= 3, "Seed bookings present in Today view");
 
 // owner actions: confirm → done; and cancel frees slot
 const upd = await api(`/api/owner/bookings/${b1.booking.id}`, { method: "PATCH", body: { status: "confirmed" }, token: ownerToken });
@@ -121,11 +133,12 @@ ok(done.booking?.status === "done", "Owner marks done (slot stays blocked)");
 const rebookDone = await api("/api/bookings", { method: "POST", body: { salon_id: glow.id, service_id: haircut.id, date: bookDate, time_slot: bookSlot, customer_name: "X2", customer_phone: "0300-1234567" } });
 ok(rebookDone.error === "SLOT_TAKEN", "Done slot stays blocked for the day");
 
-// cancel frees the slot
-const b3 = await api("/api/bookings", { method: "POST", body: { salon_id: glow.id, service_id: haircut.id, date: tomorrow, time_slot: "10:00 AM", customer_name: "Cancel Me", customer_phone: "0345-9998887" } });
+// cancel frees the slot (use a dynamically free slot so reruns never collide)
+const slot3 = await freeSlot(glow.id, tomorrow);
+const b3 = await api("/api/bookings", { method: "POST", body: { salon_id: glow.id, service_id: haircut.id, date: tomorrow, time_slot: slot3, customer_name: "Cancel Me", customer_phone: "0345-9998887" } });
 const canc = await api(`/api/owner/bookings/${b3.booking?.id}`, { method: "PATCH", body: { status: "cancelled" }, token: ownerToken });
 ok(canc.booking?.status === "cancelled", "Owner cancels booking");
-const rebook = await api("/api/bookings", { method: "POST", body: { salon_id: glow.id, service_id: haircut.id, date: tomorrow, time_slot: "10:00 AM", customer_name: "Rebooked", customer_phone: "0321-4445556" } });
+const rebook = await api("/api/bookings", { method: "POST", body: { salon_id: glow.id, service_id: haircut.id, date: tomorrow, time_slot: slot3, customer_name: "Rebooked", customer_phone: "0321-4445556" } });
 ok(!!rebook.booking, "Cancelled slot is FREE and rebookable");
 await api(`/api/owner/bookings/${rebook.booking?.id}`, { method: "PATCH", body: { status: "cancelled" }, token: ownerToken });
 
@@ -222,10 +235,15 @@ ok(adminBookings.bookings?.some((b) => b.salon_name === "Studio 9 Salon"), "Book
 const dupSlug = await api("/api/admin/salons", { method: "POST", token: adminToken, body: { name: "Copycat", slug: "glow-salon", area: "Gulberg", whatsapp_number: "0300-1112223", services: [{ name: "X", price_pkr: 100, duration_mins: 30, category: "Hair" }] } });
 ok(dupSlug.error === "SLUG_TAKEN", "Duplicate slug rejected");
 
-// cleanup: delete test salon + cancel test bookings
+// cleanup: delete test salon + sweep any leftover test bookings (rerunnable)
 const del = await api(`/api/admin/salons/${added.salon.id}`, { method: "DELETE", token: adminToken });
 ok(del.ok, "Cleanup: test salon deleted");
-await api(`/api/owner/bookings/${mine?.id}`, { method: "PATCH", body: { status: "cancelled" }, token: ownerToken });
+for (const nm of ["Test Customer", "Cancel Me", "Rebooked"]) {
+  const r = await api(`/api/owner/bookings?search=${encodeURIComponent(nm)}`, { token: ownerToken });
+  for (const b of r.bookings || []) {
+    if (b.status !== "cancelled") await api(`/api/owner/bookings/${b.id}`, { method: "PATCH", body: { status: "cancelled" }, token: ownerToken });
+  }
+}
 const finalSalons = await api("/api/salons");
 ok(finalSalons.salons.length === 3, "Back to 3 demo salons");
 

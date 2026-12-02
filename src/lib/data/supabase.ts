@@ -4,12 +4,22 @@ import { createClient } from "@supabase/supabase-js";
 import { DataError, type DataApi, type Session } from "./types";
 import { addDays, todayK, weekday, WEEKDAYS, slotsFor, karachiNow } from "../time";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-const supabase = createClient(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true },
-});
+// createClient throws when called without a URL — only build the client when
+// real env vars exist. In local mode this module is loaded but never used
+// (see src/lib/data/index.ts), so a null client here is safe.
+const supabase = url && key
+  ? createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true },
+    })
+  : null;
+
+function client() {
+  if (!supabase) throw new DataError("NO_BACKEND", "Supabase is not configured — set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY");
+  return supabase;
+}
 
 function boom(e: { message: string; code?: string } | null): never {
   const code = e?.code === "23505" ? "SLOT_TAKEN" : "DB";
@@ -21,7 +31,7 @@ function boom(e: { message: string; code?: string } | null): never {
 }
 
 async function profileFromUser(user: { id: string; email?: string }): Promise<Session | null> {
-  const { data, error } = await supabase
+  const { data, error } = await client()
     .from("salon_owners")
     .select("role, salon_id")
     .eq("user_id", user.id)
@@ -33,20 +43,20 @@ async function profileFromUser(user: { id: string; email?: string }): Promise<Se
 
 export const supabaseImpl: DataApi = {
   async signIn(email, password) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await client().auth.signInWithPassword({ email, password });
     if (error || !data.user) throw new DataError("BAD_CREDENTIALS", error?.message || "Wrong email or password");
     const s = await profileFromUser(data.user);
     if (!s) {
-      await supabase.auth.signOut();
+      await client().auth.signOut();
       throw new DataError("NO_ROLE", "This account is not linked to a salon or admin role");
     }
     return s;
   },
   async signOut() {
-    await supabase.auth.signOut();
+    await client().auth.signOut();
   },
   async getSession() {
-    const { data } = await supabase.auth.getUser();
+    const { data } = await client().auth.getUser();
     if (!data.user) return null;
     try {
       return await profileFromUser(data.user);
@@ -56,7 +66,7 @@ export const supabaseImpl: DataApi = {
   },
 
   async listSalons(f) {
-    const { data: salons, error } = await supabase
+    const { data: salons, error } = await client()
       .from("salons")
       .select("*")
       .eq("is_active", true)
@@ -65,7 +75,7 @@ export const supabaseImpl: DataApi = {
     const ids = (salons || []).map((s: any) => s.id);
     let services: any[] = [];
     if (ids.length) {
-      const r = await supabase.from("services").select("*").eq("is_active", true).in("salon_id", ids);
+      const r = await client().from("services").select("*").eq("is_active", true).in("salon_id", ids);
       if (r.error) boom(r.error);
       services = r.data || [];
     }
@@ -86,13 +96,13 @@ export const supabaseImpl: DataApi = {
   },
 
   async getSalonBySlug(slug) {
-    const { data: salon, error } = await supabase.from("salons").select("*").eq("slug", slug).maybeSingle();
+    const { data: salon, error } = await client().from("salons").select("*").eq("slug", slug).maybeSingle();
     if (error) boom(error);
     if (!salon) throw new DataError("NOT_FOUND", "Salon not found");
     const open = salon.is_active && salon.is_paid;
     let services: any[] = [];
     if (open) {
-      const r = await supabase
+      const r = await client()
         .from("services")
         .select("*")
         .eq("salon_id", salon.id)
@@ -105,14 +115,14 @@ export const supabaseImpl: DataApi = {
   },
 
   async getSlots(salonId, date) {
-    const { data: salon, error } = await supabase
+    const { data: salon, error } = await client()
       .from("salons")
       .select("open_time, close_time, off_days, closed_today")
       .eq("id", salonId)
       .maybeSingle();
     if (error) boom(error);
     if (!salon) throw new DataError("NOT_FOUND", "Salon not found");
-    const { data: booked, error: e2 } = await supabase.rpc("get_booked_slots", { p_salon: salonId, p_date: date });
+    const { data: booked, error: e2 } = await client().rpc("get_booked_slots", { p_salon: salonId, p_date: date });
     if (e2) boom(e2);
     const kd = karachiNow();
     return {
@@ -125,7 +135,7 @@ export const supabaseImpl: DataApi = {
 
   async createBooking(input) {
     // bookings.service_name is NOT NULL — resolve it from the service first
-    const { data: svc, error: se } = await supabase
+    const { data: svc, error: se } = await client()
       .from("services")
       .select("id, name")
       .eq("id", input.service_id)
@@ -134,7 +144,7 @@ export const supabaseImpl: DataApi = {
       .maybeSingle();
     if (se) boom(se);
     if (!svc) throw new DataError("INVALID_SERVICE", "Service not available");
-    const { data, error } = await supabase
+    const { data, error } = await client()
       .from("bookings")
       .insert({
         salon_id: input.salon_id,
@@ -154,11 +164,11 @@ export const supabaseImpl: DataApi = {
   },
 
   async getOwnerSalon() {
-    const { data: session } = await supabase.auth.getUser();
+    const { data: session } = await client().auth.getUser();
     if (!session.user) throw new DataError("UNAUTHORIZED", "Login required");
     const prof = await profileFromUser(session.user);
     if (!prof?.salonId) throw new DataError("FORBIDDEN", "No salon linked to this account");
-    const { data: salon, error } = await supabase.from("salons").select("*").eq("id", prof.salonId).maybeSingle();
+    const { data: salon, error } = await client().from("salons").select("*").eq("id", prof.salonId).maybeSingle();
     if (error || !salon) boom(error);
     const kd = todayK();
     const count = async (qb: any) => {
@@ -168,10 +178,10 @@ export const supabaseImpl: DataApi = {
     };
     const stats = {
       today: await count(
-        supabase.from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("date", kd).neq("status", "cancelled")
+        client().from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("date", kd).neq("status", "cancelled")
       ),
       week: await count(
-        supabase
+        client()
           .from("bookings")
           .select("*", { count: "exact", head: true })
           .eq("salon_id", prof.salonId)
@@ -180,14 +190,14 @@ export const supabaseImpl: DataApi = {
           .neq("status", "cancelled")
       ),
       pending: await count(
-        supabase.from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("status", "pending")
+        client().from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("status", "pending")
       ),
     };
     return { salon: { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] }, stats, today: kd };
   },
 
   async listOwnerBookings(p) {
-    let qb = supabase.from("bookings").select("*").order("date").order("time_slot");
+    let qb = client().from("bookings").select("*").order("date").order("time_slot");
     if (p.scope === "today" || p.date === "today") qb = qb.eq("date", todayK());
     else if (p.date && p.date !== "all") qb = qb.eq("date", p.date);
     if (p.status && p.status !== "all") qb = qb.eq("status", p.status);
@@ -201,19 +211,19 @@ export const supabaseImpl: DataApi = {
   },
 
   async updateBookingStatus(id, status) {
-    const { data, error } = await supabase.from("bookings").update({ status }).eq("id", id).select().single();
+    const { data, error } = await client().from("bookings").update({ status }).eq("id", id).select().single();
     if (error) boom(error);
     return data;
   },
 
   async listOwnerServices() {
-    const { data, error } = await supabase.from("services").select("*").order("created_at");
+    const { data, error } = await client().from("services").select("*").order("created_at");
     if (error) boom(error);
     return data || [];
   },
   async addService(s) {
     const prof = await getSessionOrThrow();
-    const { data, error } = await supabase
+    const { data, error } = await client()
       .from("services")
       .insert({ salon_id: prof.salonId!, ...s })
       .select()
@@ -222,19 +232,19 @@ export const supabaseImpl: DataApi = {
     return data;
   },
   async updateService(id, patch) {
-    const { data, error } = await supabase.from("services").update(patch).eq("id", id).select().single();
+    const { data, error } = await client().from("services").update(patch).eq("id", id).select().single();
     if (error) boom(error);
     return data;
   },
   async deleteService(id) {
-    const { error } = await supabase.from("services").delete().eq("id", id);
+    const { error } = await client().from("services").delete().eq("id", id);
     if (error) boom(error);
   },
   async updateOwnerSalon(patch) {
     const prof = await getSessionOrThrow();
-    const { error } = await supabase.rpc("owner_update_salon", { p_salon: prof.salonId, p_patch: patch as any });
+    const { error } = await client().rpc("owner_update_salon", { p_salon: prof.salonId, p_patch: patch as any });
     if (error) boom(error);
-    const { data: salon, error: e2 } = await supabase.from("salons").select("*").eq("id", prof.salonId!).maybeSingle();
+    const { data: salon, error: e2 } = await client().from("salons").select("*").eq("id", prof.salonId!).maybeSingle();
     if (e2 || !salon) boom(e2);
     return { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] };
   },
@@ -242,14 +252,14 @@ export const supabaseImpl: DataApi = {
   async adminStats() {
     const kd = karachiNow();
     const monthStart = kd.date.slice(0, 8) + "01";
-    const { data: salons, error } = await supabase.from("salons").select("id, name, is_active, is_paid");
+    const { data: salons, error } = await client().from("salons").select("id, name, is_active, is_paid");
     if (error) boom(error);
-    const { data: monthBookings, error: e2 } = await supabase
+    const { data: monthBookings, error: e2 } = await client()
       .from("bookings")
       .select("date, salon_id, status")
       .gte("date", monthStart);
     if (e2) boom(e2);
-    const { data: trendRows, error: e3 } = await supabase
+    const { data: trendRows, error: e3 } = await client()
       .from("bookings")
       .select("date")
       .gte("date", addDays(kd.date, -14))
@@ -286,10 +296,10 @@ export const supabaseImpl: DataApi = {
   },
 
   async adminListSalons() {
-    const { data: salons, error } = await supabase.from("salons").select("*").order("created_at");
+    const { data: salons, error } = await client().from("salons").select("*").order("created_at");
     if (error) boom(error);
     const monthStart = todayK().slice(0, 8) + "01";
-    const { data: counts, error: e2 } = await supabase.from("bookings").select("salon_id").gte("date", monthStart);
+    const { data: counts, error: e2 } = await client().from("bookings").select("salon_id").gte("date", monthStart);
     if (e2) boom(e2);
     const cmap: Record<string, number> = {};
     for (const r of counts || []) cmap[r.salon_id] = (cmap[r.salon_id] || 0) + 1;
@@ -297,42 +307,42 @@ export const supabaseImpl: DataApi = {
   },
 
   async adminAddSalon(payload) {
-    const { data, error } = await supabase.rpc("admin_add_salon", { p_payload: payload as any });
+    const { data, error } = await client().rpc("admin_add_salon", { p_payload: payload as any });
     if (error) boom(error);
     return Array.isArray(data) ? data[0] : data;
   },
   async adminUpdateSalon(id, patch) {
-    const { error } = await supabase.rpc("admin_update_salon", { p_salon: id, p_patch: patch as any });
+    const { error } = await client().rpc("admin_update_salon", { p_salon: id, p_patch: patch as any });
     if (error) boom(error);
   },
   async adminSetActive(id, active) {
-    const { error } = await supabase.rpc("admin_set_active", { p_salon: id, p_active: active });
+    const { error } = await client().rpc("admin_set_active", { p_salon: id, p_active: active });
     if (error) boom(error);
   },
   async adminSetPaid(id, paid) {
-    const { error } = await supabase.rpc("admin_set_paid", { p_salon: id, p_paid: paid });
+    const { error } = await client().rpc("admin_set_paid", { p_salon: id, p_paid: paid });
     if (error) boom(error);
   },
   async adminDeleteSalon(id) {
-    const { error } = await supabase.rpc("admin_delete_salon", { p_salon: id });
+    const { error } = await client().rpc("admin_delete_salon", { p_salon: id });
     if (error) boom(error);
   },
   async adminRecentBookings(salonId) {
-    let qb = supabase.from("bookings").select("*, salons(name, slug)").order("created_at", { ascending: false }).limit(100);
+    let qb = client().from("bookings").select("*, salons(name, slug)").order("created_at", { ascending: false }).limit(100);
     if (salonId) qb = qb.eq("salon_id", salonId);
     const { data, error } = await qb;
     if (error) boom(error);
     return (data || []).map((b: any) => ({ ...b, salon_name: b.salons?.name || "Salon", salon_slug: b.salons?.slug }));
   },
   async adminLogs() {
-    const { data, error } = await supabase.from("admin_logs").select("*").order("created_at", { ascending: false }).limit(30);
+    const { data, error } = await client().from("admin_logs").select("*").order("created_at", { ascending: false }).limit(30);
     if (error) boom(error);
     return data || [];
   },
 };
 
 async function getSessionOrThrow() {
-  const { data } = await supabase.auth.getUser();
+  const { data } = await client().auth.getUser();
   if (!data.user) throw new DataError("UNAUTHORIZED", "Login required");
   const prof = await profileFromUser(data.user);
   if (!prof) throw new DataError("FORBIDDEN", "No role linked");
