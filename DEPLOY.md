@@ -3,9 +3,13 @@
 The codebase is production-clean: **no demo salons, no demo bookings, no demo logins**.
 Follow this list top to bottom.
 
+**Supabase project ID:** `ctdethwbpqcvlupeaucb`
+→ Project URL: `https://ctdethwbpqcvlupeaucb.supabase.co`
+→ `VITE_SUPABASE_URL=https://ctdethwbpqcvlupeaucb.supabase.co`
+
 ## 1. Supabase (clean database)
 
-1. Create a project at [supabase.com](https://supabase.com) (or use a fresh one).
+1. Open the project `ctdethwbpqcvlupeaucb` at [supabase.com](https://supabase.com).
 2. SQL Editor → paste **`supabase/schema.sql`** → Run. It creates:
    - tables `salons`, `services`, `bookings`, `salon_owners`, `admin_logs`
    - RLS policies on every table (public read salons/services, public **insert-only** bookings
