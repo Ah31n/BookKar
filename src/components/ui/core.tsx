@@ -4,15 +4,15 @@ import { cn } from "@/lib/utils";
 
 // ---------- Button ----------
 const buttonVariants = cva(
-  "inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl border-2 border-ink px-5 py-2 text-[15px] font-bold uppercase tracking-wide transition-all duration-150 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl border-2 border-ink px-5 py-2 text-[15px] font-bold uppercase tracking-wide transition-all duration-100 active:translate-x-[3px] active:translate-y-[4px] active:shadow-press disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-white shadow-hard hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#111111]",
-        secondary: "bg-white text-ink shadow-hard hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#111111]",
-        dark: "bg-deepgreen text-white shadow-hard hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#111111]",
-        lime: "bg-lime text-ink shadow-hard hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#111111]",
-        wa: "bg-wa text-white shadow-hard hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#111111]",
+        primary: "bg-brand text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg",
+        secondary: "bg-white text-ink shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg",
+        dark: "bg-deepgreen text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg",
+        lime: "bg-lime text-ink shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg",
+        wa: "bg-wa text-white shadow-uneven hover:-translate-y-0.5 hover:shadow-unevenlg",
         ghost: "bg-transparent text-ink shadow-none active:translate-x-0 active:translate-y-0 active:scale-[0.97]",
       },
       size: {
@@ -35,7 +35,7 @@ Button.displayName = "Button";
 // ---------- Card ----------
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { hover?: boolean }>(
   ({ className, hover, ...props }, ref) => (
-    <div ref={ref} className={cn("relative rounded-2xl border-2 border-ink bg-white shadow-hard", hover && "transition-all duration-200 hover:-translate-y-1 hover:rotate-[-0.5deg] hover:shadow-hardlg", className)} {...props} />
+    <div ref={ref} className={cn("card-bk rough-edge", hover && "card-hover", className)} {...props} />
   )
 );
 Card.displayName = "Card";

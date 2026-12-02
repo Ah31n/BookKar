@@ -8,7 +8,7 @@ export const bookKarWaLink = (text: string) => waLink(BOOKKAR_WA, text);
 
 export function PublicNav() {
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper">
       <div className="container-bk flex h-16 items-center justify-between gap-3">
         <Link to="/" aria-label="BookKar home" className="flex items-center">
           <Logo />
@@ -36,7 +36,7 @@ export function PublicNav() {
 
 export function Footer() {
   return (
-    <footer className="border-t-2 border-ink bg-deepgreen text-paper">
+    <footer className="halftone-paper border-t-2 border-ink bg-deepgreen text-paper">
       <div className="container-bk py-12">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>

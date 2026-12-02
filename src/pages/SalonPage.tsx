@@ -203,7 +203,8 @@ export default function SalonPage() {
   // ---------- header block (shared) ----------
   const header = (
     <section className="relative border-b-2 border-ink" style={{ background: salon.photo_color }}>
-      <div className="container-bk py-10 text-paper md:py-14">
+      <div className="halftone-ink pointer-events-none absolute inset-0" aria-hidden />
+      <div className="container-bk relative py-10 text-paper md:py-14">
         <div className="flex items-center justify-between gap-3">
           <Link to="/salons" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border-2 border-paper/40 bg-black/20 px-3 py-1.5 text-[13px] font-extrabold uppercase tracking-wider text-paper transition-colors hover:bg-black/30">
             <ChevronLeft size={15} strokeWidth={3} /> Salons
@@ -426,7 +427,7 @@ export default function SalonPage() {
               </h2>
             </FadeUp>
             <Stagger className="mt-4 grid gap-4 sm:grid-cols-2">
-              {services.map((s) => {
+              {services.map((s, svcIdx) => {
                 const active = service?.id === s.id;
                 return (
                   <StaggerItem key={s.id}>
@@ -435,10 +436,11 @@ export default function SalonPage() {
                       aria-pressed={active}
                       className={cn(
                         "relative w-full rounded-2xl border-2 border-ink bg-white p-4 text-left shadow-hard transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:-translate-y-0.5",
+                        !active && ["tilt-a", "tilt-b", "tilt-c"][svcIdx % 3],
                         active && "-rotate-1 border-brand bg-white ring-2 ring-brand"
                       )}
                     >
-                      {active && <Tape tone="tape-lime" className="-top-2.5 right-5" rot={6} />}
+                      {active && <Tape tone="tape-lime" className="-top-3 right-5" rot={6} />}
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <CategoryBadge category={s.category} />
@@ -611,7 +613,7 @@ export default function SalonPage() {
         {/* ---------- RIGHT (desktop summary) ---------- */}
         <aside className="hidden lg:block">
           <div className="sticky top-6">
-            <Card className="p-5">
+            <Card className="tilt-b p-5">
               <Tape className="tape-top" rot={-2} />
               {summaryContent}
             </Card>

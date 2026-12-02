@@ -6,12 +6,14 @@ import {
   Infinity as InfinityIcon, SlidersHorizontal, LifeBuoy, ChevronDown, MapPin, ArrowRight,
 } from "lucide-react";
 import { PublicNav, Footer, bookKarWaLink } from "@/components/chrome";
-import { FadeUp, Tape, Sticker, Logo } from "@/components/bits";
-import { Card, Skeleton, Button } from "@/components/ui/core";
+import { FadeUp, Tape, Sticker, Logo, SketchUnderline, MarkerSwipe } from "@/components/bits";
+import { Card, Skeleton } from "@/components/ui/core";
 import { dataApi, type SalonCard } from "@/lib/data";
 import { pkr } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const MARQUEE = ["NO MISSED CALLS", "BOOK IN 30 SECONDS", "WHATSAPP CONFIRMED", "CANCEL ANYTIME"];
+const TILTS = ["tilt-a", "tilt-b", "tilt-c", "tilt-d", "tilt-e"];
 
 function MarqueeStrip() {
   const items = [...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE];
@@ -23,11 +25,9 @@ function MarqueeStrip() {
             {items.map((t, i) => (
               <span key={`${half}-${i}`} className="flex items-center gap-4 whitespace-nowrap px-4 font-display text-lg uppercase tracking-wide text-ink">
                 {t === "WHATSAPP CONFIRMED" ? (
-                  <>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-wa px-3 py-0.5 text-white">
-                      <MessageCircle size={14} strokeWidth={3} /> WhatsApp Confirmed
-                    </span>
-                  </>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-wa px-3 py-0.5 text-white">
+                    <MessageCircle size={14} strokeWidth={3} /> WhatsApp Confirmed
+                  </span>
                 ) : (
                   t
                 )}
@@ -41,51 +41,56 @@ function MarqueeStrip() {
   );
 }
 
+/* ============ Hero collage cards ============
+   Mobile (<md): stacked column, 12px gap, each card slightly rotated —
+   nothing absolute, nothing clipped. md+: absolute collage that hangs
+   over the hero's bottom edge like pasted paper. */
 function HeroCards() {
   return (
-    <div className="relative mx-auto h-[300px] w-full max-w-[420px] md:h-[380px]">
+    <div className="relative mx-auto mt-10 flex w-full max-w-[360px] flex-col gap-3 md:mt-0 md:h-[400px] md:max-w-none md:translate-y-6 lg:h-[420px]">
       {/* main booking card */}
       <motion.div
-        className="card-bk absolute left-0 top-6 w-[240px] p-4 md:w-[260px]"
-        animate={{ y: [0, -10, 0] }}
+        className="card-bk rough-edge relative w-full -rotate-1 p-4 pt-5 md:absolute md:left-0 md:top-8 md:w-[250px]"
+        animate={{ y: [0, -8, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       >
-        <Tape className="tape-top" rot={-3} />
-        <div className="mb-2 flex items-center justify-between">
+        <Tape className="-top-3 left-5" rot={-4} />
+        <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">Live booking</span>
-          <span className="pill bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
+          <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(3deg)" }}>
             Confirmed
           </span>
         </div>
-        <p className="font-display text-xl uppercase">Ayesha</p>
-        <p className="mt-1 text-[14px] font-bold">Haircut · Glow Salon</p>
-        <p className="num mt-2 text-[13px] font-semibold text-ink/70">Today, 2:00 PM · DHA Phase 5</p>
-        <div className="mt-3 flex items-center gap-1.5 rounded-xl border-2 border-ink bg-wa/10 px-2.5 py-1.5 text-[12px] font-bold text-deepgreen">
-          <MessageCircle size={13} strokeWidth={3} /> "Hi Glow Salon, I want a haircut…"
+        <p className="font-display text-2xl uppercase text-ink">Ayesha</p>
+        <p className="mt-1 text-[14px] font-bold text-ink/70">Haircut · Glow Salon</p>
+        <p className="num mt-2 text-[13px] font-semibold text-ink/60">Today, 2:00 PM · DHA Phase 5</p>
+        <div className="mt-3 flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-2.5 py-1.5 text-[12px] font-bold text-ink/80">
+          <MessageCircle size={13} strokeWidth={3} className="text-deepgreen" /> "Hi Glow Salon, I want a haircut…"
         </div>
       </motion.div>
 
       {/* slot locked card */}
       <motion.div
-        className="card-bk absolute right-0 top-0 w-[190px] rotate-3 bg-lime p-3.5 md:top-8"
-        animate={{ y: [0, -14, 0] }}
+        className="card-bk rough-edge relative w-full rotate-[1.25deg] bg-lime p-3.5 md:absolute md:right-0 md:top-0 md:w-[185px]"
+        animate={{ y: [0, -10, 0] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
       >
-        <p className="text-[11px] font-extrabold uppercase tracking-widest">Slot locked</p>
-        <p className="num font-display text-2xl">02:00 PM</p>
-        <p className="text-[12px] font-bold">Taken · next slot 02:45</p>
+        <Tape tone="tape-pink" className="-top-3 right-6" rot={5} />
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/60">Slot locked</p>
+        <p className="num font-display text-3xl text-ink">02:00 PM</p>
+        <p className="text-[12px] font-bold text-ink/70">Taken · next slot 02:45</p>
       </motion.div>
 
       {/* money card */}
       <motion.div
-        className="card-bk absolute bottom-2 right-2 w-[210px] -rotate-2 bg-softpink p-3.5"
-        animate={{ y: [0, -8, 0] }}
+        className="card-bk rough-edge relative w-full -rotate-[0.75deg] bg-softpink p-3.5 md:absolute md:bottom-0 md:right-4 md:w-[205px]"
+        animate={{ y: [0, -7, 0] }}
         transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
       >
-        <Tape tone="tape-lime" className="-top-2.5 right-6" rot={4} />
-        <p className="text-[11px] font-extrabold uppercase tracking-widest">This week</p>
-        <p className="num font-display text-3xl leading-none">18</p>
-        <p className="text-[12px] font-bold">bookings · 0 missed calls</p>
+        <Tape className="-top-3 left-1/2 -ml-12" rot={-3} />
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/55">This week</p>
+        <p className="num font-display text-4xl leading-none text-ink">18</p>
+        <p className="text-[12px] font-bold text-ink/70">bookings · 0 missed calls</p>
       </motion.div>
     </div>
   );
@@ -106,33 +111,27 @@ export default function Landing() {
     <div className="min-h-screen">
       <PublicNav />
 
-      {/* ================= HERO ================= */}
-      <section className="relative overflow-hidden border-b-2 border-ink bg-deepgreen text-paper">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(circle at 20% 30%, #D9FF3D 0, transparent 40%), radial-gradient(circle at 80% 70%, #FF5400 0, transparent 45%)",
-          }}
-        />
-        <div className="container-bk grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+      {/* ================= HERO — deep green, halftone ink, collage ================= */}
+      <section className="halftone-paper relative overflow-visible border-b-2 border-ink bg-deepgreen text-paper">
+        <div className="container-bk grid items-start gap-6 py-12 pb-14 md:grid-cols-2 md:py-16 md:pb-10">
           <div>
             <FadeUp>
-              <span className="pill bg-brand text-white" style={{ transform: "rotate(-2deg)" }}>
+              <span className="pill sticker-cut bg-brand text-white" style={{ transform: "rotate(-3deg)" }}>
                 ⚡ For salons in Lahore
               </span>
             </FadeUp>
             <FadeUp delay={0.05}>
-              <h1 className="headline mt-5 text-[44px] sm:text-[56px] md:text-[64px]">
+              <h1 className="headline misprint mt-5 text-[42px] sm:text-[54px] md:text-[60px]">
                 Your salon,
                 <br />
-                booked while
-                <br />
-                you{" "}
                 <span className="relative inline-block">
-                  work
-                  <span className="absolute -bottom-1 left-0 h-3 w-full bg-brand" aria-hidden />
-                </span>
-                .
+                  <MarkerSwipe>booked</MarkerSwipe>
+                </span>{" "}
+                while
+                <br />
+                you work.
+                {/* hand-drawn SVG underline — in normal flow below the word, 4px gap */}
+                <SketchUnderline className="mt-[4px] w-[3.2em] max-w-full" />
               </h1>
             </FadeUp>
             <FadeUp delay={0.1}>
@@ -141,7 +140,7 @@ export default function Landing() {
               </p>
             </FadeUp>
             <FadeUp delay={0.15}>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link to="/salons" className="btn-lime">
                   See Live Demo Salons <ArrowRight size={16} strokeWidth={3} />
                 </Link>
@@ -153,15 +152,27 @@ export default function Landing() {
                 >
                   Get BookKar — 7,000 PKR/mo
                 </a>
+                {/* handwritten margin note, like a real poster annotation */}
+                <span
+                  className="script absolute -top-9 right-0 hidden rotate-[-4deg] text-[24px] font-bold text-lime sm:block"
+                  aria-hidden
+                >
+                  lahore wali booking, asaan ↴
+                </span>
               </div>
+              <p className="script mt-3 rotate-[-4deg] text-[22px] font-bold text-lime sm:hidden">lahore wali booking, asaan</p>
             </FadeUp>
             <FadeUp delay={0.2}>
-              <p className="mt-4 text-[12px] font-bold uppercase tracking-widest text-paper/50">
-                Setup 10,000 PKR one-time · Month to month · کہیں سے بھی بک کریں
+              {/* English line, then Urdu on its OWN line — white, RTL, readable */}
+              <p className="mt-5 text-[12px] font-bold uppercase tracking-widest text-paper/60">
+                Setup 10,000 PKR one-time · Month to month · No contract
+              </p>
+              <p dir="rtl" lang="ur" className="urdu mt-1.5 text-right text-[14px] text-white">
+                سیٹ اپ ۱۰,۰۰۰ روپے صرف ایک بار — ماہ بہ ماہ، کوئی معاہدہ نہیں۔ واٹس ایپ پر کینسل کریں۔
               </p>
             </FadeUp>
           </div>
-          <FadeUp delay={0.15}>
+          <FadeUp delay={0.12} className="relative z-20">
             <HeroCards />
           </FadeUp>
         </div>
@@ -173,20 +184,20 @@ export default function Landing() {
       {/* ================= HOW IT WORKS ================= */}
       <section className="container-bk py-16 md:py-24">
         <FadeUp>
-          <span className="pill bg-softpink" style={{ transform: "rotate(-2deg)" }}>
+          <span className="pill sticker-cut bg-softpink text-ink" style={{ transform: "rotate(-3deg)" }}>
             How it works
           </span>
-          <h2 className="headline mt-4 text-4xl md:text-5xl">3 steps. Zero phone calls.</h2>
+          <h2 className="headline misprint mt-4 text-4xl md:text-5xl">3 steps. Zero phone calls.</h2>
         </FadeUp>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
-            { n: "01", icon: <Link2 size={22} strokeWidth={2.5} />, title: "Share your link in bio", text: "You get bookkar.pk/s/your-salon. Put it in your Instagram bio. Done.", tone: "bg-white" },
-            { n: "02", icon: <MousePointerClick size={22} strokeWidth={2.5} />, title: "Customer picks service + time", text: "They tap a service, pick a free slot, enter name + phone. No app, no account.", tone: "bg-lime" },
-            { n: "03", icon: <MessageCircle size={22} strokeWidth={2.5} />, title: "You confirm on WhatsApp", text: "Booking lands in your dashboard. One tap opens WhatsApp to confirm.", tone: "bg-softpink" },
+            { n: "01", icon: <Link2 size={22} strokeWidth={2.5} />, title: "Share your link in bio", text: "You get bookkar.pk/s/your-salon. Put it in your Instagram bio. Done.", tone: "bg-white", tilt: "tilt-a" },
+            { n: "02", icon: <MousePointerClick size={22} strokeWidth={2.5} />, title: "Customer picks service + time", text: "They tap a service, pick a free slot, enter name + phone. No app, no account.", tone: "bg-lime", tilt: "tilt-b" },
+            { n: "03", icon: <MessageCircle size={22} strokeWidth={2.5} />, title: "You confirm on WhatsApp", text: "Booking lands in your dashboard. One tap opens WhatsApp to confirm.", tone: "bg-softpink", tilt: "tilt-c" },
           ].map((s, i) => (
             <FadeUp key={s.n} delay={i * 0.06}>
-              <Card hover className={`h-full p-6 ${s.tone === "bg-white" ? "" : ""}`}>
-                <Tape tone={i === 1 ? "tape-pink" : i === 2 ? "tape-lime" : ""} className="tape-top" rot={i % 2 === 0 ? -3 : 3} />
+              <Card hover className={`h-full p-6 ${s.tilt}`}>
+                <Tape tone={i === 1 ? "tape-pink" : i === 2 ? "tape-lime" : ""} className="tape-top" rot={i % 2 === 0 ? -4 : 3} />
                 <div className="flex items-start justify-between">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-hardsm">{s.icon}</span>
                   <span className="num font-display text-4xl text-ink/15">{s.n}</span>
@@ -205,10 +216,10 @@ export default function Landing() {
           <FadeUp>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="pill bg-lime" style={{ transform: "rotate(1deg)" }}>
+                <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
                   Live demos
                 </span>
-                <h2 className="headline mt-4 text-4xl md:text-5xl">Try it like a customer</h2>
+                <h2 className="headline misprint mt-4 text-4xl md:text-5xl">Try it like a customer</h2>
               </div>
               <Link to="/salons" className="btn-secondary btn-sm">
                 All salons <ArrowRight size={14} strokeWidth={3} />
@@ -221,14 +232,12 @@ export default function Landing() {
               : salons.map((s, i) => (
                   <FadeUp key={s.id} delay={i * 0.06}>
                     <Link to={`/s/${s.slug}`} className="block" aria-label={`Book at ${s.name}`}>
-                      <Card hover className="overflow-hidden">
+                      <Card hover className={cn("overflow-hidden", TILTS[i % TILTS.length])}>
                         <div className="relative flex h-24 items-end p-4" style={{ background: s.photo_color }}>
-                          <span className="pill bg-white text-ink" style={{ transform: "rotate(-2deg)" }}>
+                          <div className="halftone-paper pointer-events-none absolute inset-0" aria-hidden />
+                          <span className="pill sticker-cut relative bg-white text-ink" style={{ transform: "rotate(-3deg)" }}>
                             {s.area}
                           </span>
-                          {s.is_paid ? null : (
-                            <span className="pill absolute right-3 top-3 bg-[#FFD84D]">Paused</span>
-                          )}
                         </div>
                         <div className="p-4">
                           <h3 className="font-display text-xl uppercase">{s.name}</h3>
@@ -250,20 +259,27 @@ export default function Landing() {
       </section>
 
       {/* ================= PRICING ================= */}
-      <section id="pricing" className="container-bk py-16 md:py-24">
+      <section id="pricing" className="container-bk py-16 pb-16 md:py-24 md:pb-20">
         <FadeUp>
-          <span className="pill bg-brand text-white" style={{ transform: "rotate(-2deg)" }}>
+          <span className="pill sticker-cut bg-brand text-white" style={{ transform: "rotate(-3deg)" }}>
             Pricing
           </span>
-          <h2 className="headline mt-4 text-4xl md:text-5xl">One price. Sab kuch included.</h2>
+          <h2 className="headline misprint mt-4 text-4xl md:text-5xl">
+            One price.{" "}
+            <span className="inline-block translate-y-1 rotate-[-1deg]">
+              <MarkerSwipe>Sab kuch</MarkerSwipe>
+            </span>{" "}
+            included.
+          </h2>
         </FadeUp>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        {/* px-4 container = 16px horizontal padding · pb covers Yearly CTA at 375px */}
+        <div className="mt-10 grid gap-6 pb-2 md:grid-cols-2 md:pb-6">
           <FadeUp>
-            <Card hover className="peeled h-full p-7">
-              <Tape className="tape-top" rot={-2} />
-              <div className="flex items-center justify-between">
+            <Card hover className="peeled tilt-c h-full p-7">
+              <Tape className="tape-top" rot={-3} />
+              <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-2xl uppercase">Monthly</h3>
-                <Sticker tone="bg-lime">Popular</Sticker>
+                <Sticker tone="bg-lime text-ink" className="-mr-1 -mt-1 shrink-0">Popular</Sticker>
               </div>
               <p className="num mt-4 font-display text-5xl">
                 7,000<span className="text-xl"> PKR</span>
@@ -272,7 +288,7 @@ export default function Landing() {
               <ul className="mt-5 space-y-2.5 text-[14px] font-medium">
                 {["Your own booking page + link", "Unlimited bookings", "Change prices anytime", "WhatsApp confirmations", "Support on WhatsApp"].map((f) => (
                   <li key={f} className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-lime">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime">
                       <Check size={11} strokeWidth={4} />
                     </span>
                     {f}
@@ -289,11 +305,13 @@ export default function Landing() {
               </a>
             </Card>
           </FadeUp>
+          {/* slight overlap on mobile: -mt-2 pulls it onto the first card's shadow */}
           <FadeUp delay={0.07}>
-            <Card hover className="h-full bg-deepgreen p-7 text-paper">
-              <div className="flex items-center justify-between">
+            <Card hover className="tilt-b -mt-2 h-full bg-deepgreen p-7 text-paper md:mt-0">
+              <Tape className="tape-top" rot={4} />
+              <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-2xl uppercase">Yearly</h3>
-                <Sticker tone="bg-lime text-ink">2 months free</Sticker>
+                <Sticker tone="bg-lime text-ink" className="-mr-1 -mt-1 shrink-0">2 months free</Sticker>
               </div>
               <p className="num mt-4 font-display text-5xl">
                 70,000<span className="text-xl"> PKR</span>
@@ -303,7 +321,7 @@ export default function Landing() {
               <ul className="mt-5 space-y-2.5 text-[14px] font-medium text-paper/85">
                 {["Everything in Monthly", "Priority WhatsApp support", "Locked-in price"].map((f) => (
                   <li key={f} className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-paper bg-lime text-ink">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-paper bg-lime text-ink">
                       <Check size={11} strokeWidth={4} />
                     </span>
                     {f}
@@ -322,7 +340,8 @@ export default function Landing() {
           </FadeUp>
         </div>
         <FadeUp delay={0.1}>
-          <Card className="mt-6 flex flex-col items-start gap-3 border-ink bg-softpink p-5 sm:flex-row sm:items-center">
+          <Card className="tilt-a mt-6 flex flex-col items-start gap-3 bg-softpink p-5 sm:flex-row sm:items-center">
+            <Tape tone="tape-lime" className="-top-3 right-8" rot={4} />
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-hardsm">
               <Banknote size={20} strokeWidth={2.5} />
             </span>
@@ -335,25 +354,25 @@ export default function Landing() {
       </section>
 
       {/* ================= WHAT YOU GET ================= */}
-      <section className="border-y-2 border-ink bg-deepgreen py-16 text-paper md:py-24">
+      <section className="halftone-paper border-y-2 border-ink bg-deepgreen py-16 text-paper md:py-24">
         <div className="container-bk">
           <FadeUp>
-            <span className="pill bg-lime text-ink" style={{ transform: "rotate(1deg)" }}>
+            <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
               For salon owners
             </span>
-            <h2 className="headline mt-4 text-4xl md:text-5xl">What you get</h2>
+            <h2 className="headline misprint-lime mt-4 text-4xl md:text-5xl">What you get</h2>
           </FadeUp>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { icon: <CalendarCheck size={20} strokeWidth={2.5} />, t: "Today view", d: "All of today's bookings on one timeline, sorted by time." },
-              { icon: <MessageCircle size={20} strokeWidth={2.5} />, t: "WhatsApp confirm", d: "Confirm, cancel or remind with one tap — wa.me deep links, no API needed." },
-              { icon: <SlidersHorizontal size={20} strokeWidth={2.5} />, t: "Price changes in 30 seconds", d: "Edit any price or duration from your phone. Live instantly." },
-              { icon: <InfinityIcon size={20} strokeWidth={2.5} />, t: "Unlimited bookings", d: "No per-booking fees. Ever." },
-              { icon: <Link2 size={20} strokeWidth={2.5} />, t: "Your own link", d: "bookkar.pk/s/your-salon — works in your Instagram bio." },
-              { icon: <LifeBuoy size={20} strokeWidth={2.5} />, t: "Support on WhatsApp", d: "Real humans in Lahore. Same-day replies." },
+              { icon: <CalendarCheck size={20} strokeWidth={2.5} />, t: "Today view", d: "All of today's bookings on one timeline, sorted by time.", tilt: "tilt-a" },
+              { icon: <MessageCircle size={20} strokeWidth={2.5} />, t: "WhatsApp confirm", d: "Confirm, cancel or remind with one tap — wa.me deep links, no API needed.", tilt: "tilt-b" },
+              { icon: <SlidersHorizontal size={20} strokeWidth={2.5} />, t: "Price changes in 30 seconds", d: "Edit any price or duration from your phone. Live instantly.", tilt: "tilt-c" },
+              { icon: <InfinityIcon size={20} strokeWidth={2.5} />, t: "Unlimited bookings", d: "No per-booking fees. Ever.", tilt: "tilt-d" },
+              { icon: <Link2 size={20} strokeWidth={2.5} />, t: "Your own link", d: "bookkar.pk/s/your-salon — works in your Instagram bio.", tilt: "tilt-e" },
+              { icon: <LifeBuoy size={20} strokeWidth={2.5} />, t: "Support on WhatsApp", d: "Real humans in Lahore. Same-day replies.", tilt: "tilt-a" },
             ].map((f, i) => (
               <FadeUp key={f.t} delay={i * 0.05}>
-                <div className="flex gap-4 rounded-2xl border-2 border-paper/25 bg-paper/5 p-5 transition-colors hover:bg-paper/10">
+                <div className={`flex gap-4 rounded-2xl border-2 border-paper/25 bg-paper/5 p-5 transition-colors hover:bg-paper/10 ${f.tilt}`}>
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-paper bg-lime text-ink">{f.icon}</span>
                   <div>
                     <p className="font-display text-lg uppercase">{f.t}</p>
@@ -369,12 +388,12 @@ export default function Landing() {
       {/* ================= FAQ ================= */}
       <section className="container-bk py-16 md:py-24">
         <FadeUp>
-          <span className="pill bg-softpink" style={{ transform: "rotate(-1deg)" }}>
+          <span className="pill sticker-cut bg-softpink text-ink" style={{ transform: "rotate(-2deg)" }}>
             FAQ
           </span>
-          <h2 className="headline mt-4 text-4xl md:text-5xl">Sawal? Jawab.</h2>
+          <h2 className="headline misprint mt-4 text-4xl md:text-5xl">Sawal? Jawab.</h2>
         </FadeUp>
-        <div className="mx-auto mt-10 max-w-3xl space-y-4">
+        <div className="mt-10 max-w-3xl space-y-4">
           {[
             { q: "Do customers need an app?", a: "No. They open your link, pick a service and a time, done — right in the browser. No app, no account, no password." },
             { q: "How do I get paid?", a: "Customers pay you directly — cash, JazzCash or Easypaisa. BookKar charges only your monthly fee (7,000 PKR), paid by JazzCash/Easypaisa/Bank transfer." },
@@ -382,7 +401,7 @@ export default function Landing() {
             { q: "What if it doesn't work?", a: "Month to month. No contract. Cancel next month on WhatsApp and stop paying. We don't lock anyone in." },
           ].map((f, i) => (
             <FadeUp key={f.q} delay={i * 0.04}>
-              <Card className="overflow-hidden">
+              <Card className={TILTS[i % 3]}>
                 <button
                   className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -402,24 +421,31 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ================= FINAL CTA ================= */}
-      <section className="border-t-2 border-ink bg-lime py-14">
-        <div className="container-bk flex flex-col items-center text-center">
-          <Logo size="text-4xl" />
-          <h2 className="headline mt-4 text-3xl md:text-5xl">Har booking. Bila call. 30 seconds.</h2>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to="/salons" className="btn-dark">
-              <MapPin size={16} strokeWidth={3} /> Browse Salons
-            </Link>
-            <a
-              href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              <MessageCircle size={16} strokeWidth={3} /> Get BookKar
-            </a>
-          </div>
+      {/* ================= FINAL CTA — editorial, left-aligned ================= */}
+      <section className="halftone-paper border-t-2 border-ink bg-lime py-14">
+        <div className="container-bk">
+          <FadeUp>
+            <Logo size="text-4xl" />
+            <h2 className="headline misprint mt-4 max-w-2xl text-4xl md:text-6xl">
+              Har booking. Bila call. <span className="inline-block rotate-[-1deg]">30 seconds.</span>
+            </h2>
+            <p className="mt-3 max-w-lg text-[14px] font-bold uppercase tracking-widest text-ink/60">
+              Apna salon links — bookkar.pk/s/your-salon
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link to="/salons" className="btn-dark">
+                <MapPin size={16} strokeWidth={3} /> Browse Salons
+              </Link>
+              <a
+                href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                <MessageCircle size={16} strokeWidth={3} /> Get BookKar
+              </a>
+            </div>
+          </FadeUp>
         </div>
       </section>
 

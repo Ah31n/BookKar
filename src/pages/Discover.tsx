@@ -47,7 +47,7 @@ export default function Discover() {
     <div className="min-h-screen">
       <PublicNav />
 
-      <section className="border-b-2 border-ink bg-deepgreen text-paper">
+      <section className="halftone-paper border-b-2 border-ink bg-deepgreen text-paper">
         <div className="container-bk py-10 md:py-14">
           <FadeUp>
             <span className="pill bg-lime text-ink" style={{ transform: "rotate(-2deg)" }}>
@@ -118,9 +118,10 @@ export default function Discover() {
               {filtered.map((s) => (
                 <StaggerItem key={s.id}>
                   <Link to={`/s/${s.slug}`} className="block h-full" aria-label={`Book at ${s.name}, ${s.area}`}>
-                    <Card hover className="flex h-full flex-col overflow-hidden">
+                    <Card hover className={cn("flex h-full flex-col overflow-hidden", ["tilt-a", "tilt-c", "tilt-b", "tilt-e", "tilt-d"][salons.indexOf(s) % 5])}>
                       <div className="relative flex h-28 items-end justify-between p-4" style={{ background: s.photo_color }}>
-                        <span className="pill bg-white text-ink" style={{ transform: "rotate(-2deg)" }}>
+                        <div className="halftone-paper pointer-events-none absolute inset-0" aria-hidden />
+                        <span className="pill relative bg-white text-ink" style={{ transform: "rotate(-2deg)" }}>
                           <MapPin size={11} strokeWidth={3} /> {s.area}
                         </span>
                         <RatingBadge rating={s.rating} className="bg-lime text-ink" />

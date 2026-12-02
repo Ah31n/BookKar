@@ -16,18 +16,78 @@ export function Logo({ light = false, size = "text-xl" }: { light?: boolean; siz
 }
 
 // ---------- Tape strip ----------
-export function Tape({ className, tone = "", rot = -2 }: { className?: string; tone?: string; rot?: number }) {
+export function Tape({ className, tone = "", rot = -1.5 }: { className?: string; tone?: string; rot?: number }) {
   return <div aria-hidden className={cn("tape", tone, className)} style={{ transform: `rotate(${rot}deg)` }} />;
 }
 
-// ---------- Sticker badge (slightly rotated) ----------
-export function Sticker({ children, tone = "bg-lime", rot = -2, className }: { children: ReactNode; tone?: string; rot?: number; className?: string }) {
+// ---------- Sticker badge (die-cut: white outline + ink border, slightly rotated) ----------
+export function Sticker({ children, tone = "bg-lime", rot = -3, className }: { children: ReactNode; tone?: string; rot?: number; className?: string }) {
   return (
     <span
-      className={cn("pill", tone, className)}
+      className={cn("pill sticker-cut", tone, className)}
       style={{ transform: `rotate(${rot}deg)` }}
     >
       {children}
+    </span>
+  );
+}
+
+// ---------- Hand-drawn SVG underline (Illustrator rough stroke → web) ----------
+// A wobbly double marker stroke, drawn with cubic curves — NEVER a rect bar.
+// Renders below the word in normal flow: 4px gap, no overlap with the text.
+export function SketchUnderline({ className, stroke = "#FF5400" }: { className?: string; stroke?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 220 16"
+      preserveAspectRatio="none"
+      className={cn("block h-[12px] w-full", className)}
+      fill="none"
+    >
+      <path
+        d="M4 11 C 36 5, 74 13, 112 9 C 150 5, 186 12, 216 8"
+        stroke={stroke}
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10 13.5 C 48 9.5, 90 14.5, 132 11 C 168 8.5, 196 13.5, 212 11.5"
+        stroke={stroke}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+    </svg>
+  );
+}
+
+// ---------- Marker swipe highlight (Procreate → web) ----------
+// Thick lime stroke sitting BEHIND one word, overshooting its edges.
+export function MarkerSwipe({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("relative inline-block", className)}>
+      <svg
+        aria-hidden
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        className="absolute -inset-x-[6%] inset-y-[-2px] h-[calc(100%+4px)] w-[calc(100%+12%)]"
+        fill="none"
+      >
+        <path
+          d="M4 17 C 18 11, 34 13.5, 52 12 C 70 10.5, 86 12.5, 97 11"
+          stroke="#D9FF3D"
+          strokeWidth="13"
+          strokeLinecap="round"
+        />
+        <path
+          d="M7 20 C 30 16, 55 18, 94 15.5"
+          stroke="#D9FF3D"
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.85"
+        />
+      </svg>
+      <span className="relative">{children}</span>
     </span>
   );
 }
