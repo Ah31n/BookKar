@@ -79,7 +79,6 @@ function HeroCards() {
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
       >
-        <Tape tone="tape-pink" className="-top-3 right-6" rot={5} />
         <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Slot locked</p>
         <p className="num font-display text-3xl text-ink">02:00 PM</p>
         <p className="text-[12px] font-bold text-ink/70">Taken · next slot 02:45</p>
