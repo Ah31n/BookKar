@@ -47,7 +47,7 @@ export function Footer() {
             <p className="mt-2 text-[13px] text-paper/60">
               Made in Lahore ·{" "}
               <span dir="rtl" lang="ur" className="urdu inline-block align-middle text-[14px] text-white">
-                سروسز پاکستان
+                لاہور، پاکستان
               </span>
             </p>
           </div>
