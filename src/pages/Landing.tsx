@@ -47,16 +47,17 @@ function MarqueeStrip() {
    over the hero's bottom edge like pasted paper. */
 function HeroCards() {
   return (
-    <div className="relative mx-auto mt-10 flex w-full max-w-[360px] flex-col gap-3 md:mt-0 md:h-[400px] md:max-w-none md:translate-y-6 lg:h-[420px]">
+    <div className="relative mx-auto mt-3 flex w-full max-w-[360px] flex-col gap-3 md:mt-0 md:h-[400px] md:max-w-none md:translate-y-6 lg:h-[420px]">
       {/* main booking card */}
       <motion.div
         className="card-bk rough-edge relative w-full -rotate-1 p-4 pt-5 md:absolute md:left-0 md:top-8 md:w-[250px]"
         animate={{ y: [0, -8, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       >
-        <Tape className="-top-3 left-5" rot={-4} />
+        {/* tape centered on the top edge — label (left) and badge (right) stay clear */}
+        <Tape className="-top-3 left-1/2 -ml-12" rot={-3} />
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">Live booking</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Live booking</span>
           <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(3deg)" }}>
             Confirmed
           </span>
@@ -64,8 +65,11 @@ function HeroCards() {
         <p className="font-display text-2xl uppercase text-ink">Ayesha</p>
         <p className="mt-1 text-[14px] font-bold text-ink/70">Haircut · Glow Salon</p>
         <p className="num mt-2 text-[13px] font-semibold text-ink/60">Today, 2:00 PM · DHA Phase 5</p>
-        <div className="mt-3 flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-2.5 py-1.5 text-[12px] font-bold text-ink/80">
-          <MessageCircle size={13} strokeWidth={3} className="text-deepgreen" /> "Hi Glow Salon, I want a haircut…"
+        <div className="mt-3 flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-2.5 py-2">
+          <MessageCircle size={13} strokeWidth={3} className="shrink-0 text-deepgreen" />
+          <span className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-ink">
+            "Hi Glow Salon, I want a haircut…"
+          </span>
         </div>
       </motion.div>
 
@@ -76,7 +80,7 @@ function HeroCards() {
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
       >
         <Tape tone="tape-pink" className="-top-3 right-6" rot={5} />
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/60">Slot locked</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Slot locked</p>
         <p className="num font-display text-3xl text-ink">02:00 PM</p>
         <p className="text-[12px] font-bold text-ink/70">Taken · next slot 02:45</p>
       </motion.div>
@@ -88,7 +92,7 @@ function HeroCards() {
         transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
       >
         <Tape className="-top-3 left-1/2 -ml-12" rot={-3} />
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/55">This week</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">This week</p>
         <p className="num font-display text-4xl leading-none text-ink">18</p>
         <p className="text-[12px] font-bold text-ink/70">bookings · 0 missed calls</p>
       </motion.div>
