@@ -41,64 +41,6 @@ function MarqueeStrip() {
   );
 }
 
-/* ============ Hero collage cards ============
-   Mobile (<md): stacked column, 12px gap, each card slightly rotated —
-   nothing absolute, nothing clipped. md+: absolute collage that hangs
-   over the hero's bottom edge like pasted paper. */
-function HeroCards() {
-  return (
-    <div className="relative mx-auto mt-3 flex w-full max-w-[360px] flex-col gap-3 md:mt-0 md:h-[400px] md:max-w-none md:translate-y-6 lg:h-[420px]">
-      {/* main booking card */}
-      <motion.div
-        className="card-bk rough-edge relative w-full -rotate-1 p-4 pt-5 md:absolute md:left-0 md:top-8 md:w-[250px]"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {/* tape centered on the top edge — label (left) and badge (right) stay clear */}
-        <Tape className="-top-3 left-1/2 -ml-12" rot={-3} />
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Live booking</span>
-          <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(3deg)" }}>
-            Confirmed
-          </span>
-        </div>
-        <p className="font-display text-2xl uppercase text-ink">Ayesha</p>
-        <p className="mt-1 text-[14px] font-bold text-ink/70">Haircut · Glow Salon</p>
-        <p className="num mt-2 text-[13px] font-semibold text-ink/60">Today, 2:00 PM · DHA Phase 5</p>
-        <div className="mt-3 flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-2.5 py-2">
-          <MessageCircle size={13} strokeWidth={3} className="shrink-0 text-deepgreen" />
-          <span className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-ink">
-            "Hi Glow Salon, I want a haircut…"
-          </span>
-        </div>
-      </motion.div>
-
-      {/* slot locked card */}
-      <motion.div
-        className="card-bk rough-edge relative w-full rotate-[1.25deg] bg-lime p-3.5 md:absolute md:right-0 md:top-0 md:w-[185px]"
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-      >
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Slot locked</p>
-        <p className="num font-display text-3xl text-ink">02:00 PM</p>
-        <p className="text-[12px] font-bold text-ink/70">Taken · next slot 02:45</p>
-      </motion.div>
-
-      {/* money card */}
-      <motion.div
-        className="card-bk rough-edge relative w-full -rotate-[0.75deg] bg-softpink p-3.5 md:absolute md:bottom-0 md:right-4 md:w-[205px]"
-        animate={{ y: [0, -7, 0] }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
-      >
-        <Tape className="-top-3 left-1/2 -ml-12" rot={-3} />
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">This week</p>
-        <p className="num font-display text-4xl leading-none text-ink">18</p>
-        <p className="text-[12px] font-bold text-ink/70">bookings · 0 missed calls</p>
-      </motion.div>
-    </div>
-  );
-}
-
 export default function Landing() {
   const [salons, setSalons] = useState<SalonCard[] | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -116,7 +58,7 @@ export default function Landing() {
 
       {/* ================= HERO — deep green, halftone ink, collage ================= */}
       <section className="halftone-paper nav-safe-top relative overflow-visible border-b-2 border-ink bg-deepgreen text-paper">
-        <div className="container-bk grid items-start gap-6 py-12 pb-14 md:grid-cols-2 md:py-16 md:pb-10">
+        <div className="container-bk items-start py-12 pb-14 md:py-16 md:pb-16">
           <div>
             <FadeUp>
               <span className="pill sticker-cut bg-brand text-white" style={{ transform: "rotate(-3deg)" }}>
@@ -175,9 +117,6 @@ export default function Landing() {
               </p>
             </FadeUp>
           </div>
-          <FadeUp delay={0.12} className="relative z-20">
-            <HeroCards />
-          </FadeUp>
         </div>
       </section>
 
