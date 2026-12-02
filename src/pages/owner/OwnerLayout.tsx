@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
-  CalendarDays, ClipboardList, Scissors, Settings as SettingsIcon, Share2, ExternalLink, LogOut, Scissors as SalonIcon,
+  CalendarDays, ClipboardList, Scissors, Settings as SettingsIcon, Share2, ExternalLink, LogOut, Scissors as SalonIcon, MessageCircle,
 } from "lucide-react";
 import { Logo, Tape } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { useToast } from "@/components/Toast";
+import { bookKarWaLink } from "@/components/chrome";
 import { useAuth } from "@/lib/auth";
 import { dataApi, type OwnerStats, type Salon } from "@/lib/data";
 import { longDate, todayK } from "@/lib/time";
@@ -31,7 +32,7 @@ const NAV = [
 export default function OwnerLayout() {
   const [data, setData] = useState<OwnerCtxValue | null>(null);
   const [error, setError] = useState(false);
-  const { signOut } = useAuth();
+  const { session, signOut } = useAuth();
   const { toast } = useToast();
   const nav = useNavigate();
 
@@ -71,10 +72,19 @@ export default function OwnerLayout() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper px-4">
         <Card className="max-w-sm p-6 text-center">
+          <Tape className="tape-top" rot={-3} />
           <SalonIcon size={28} className="mx-auto text-brand" />
-          <h2 className="headline mt-3 text-2xl">No salon linked</h2>
-          <p className="mt-2 text-[14px] text-ink/60">This account has no salon. Contact BookKar support on WhatsApp.</p>
-          <button onClick={logout} className="btn-secondary mt-4 w-full">
+          <h2 className="headline mt-3 text-2xl">No salon assigned yet</h2>
+          <p className="mt-2 text-[14px] font-semibold text-ink/70">Contact BookKar on WhatsApp to get your salon set up.</p>
+          <a
+            href={bookKarWaLink("Hi BookKar! My account has no salon assigned yet. My email: " + (session?.email || ""))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-wa mt-4 w-full"
+          >
+            <MessageCircle size={15} strokeWidth={3} /> Contact BookKar on WhatsApp
+          </a>
+          <button onClick={logout} className="btn-secondary mt-3 w-full">
             Logout
           </button>
         </Card>

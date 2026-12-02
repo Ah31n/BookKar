@@ -12,6 +12,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, ".data", "pglite");
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// tiny .env loader (dev convenience — Vercel/Supabase envs are set in their dashboards)
+try {
+  const envFile = fs.readFileSync(path.join(__dirname, "..", ".env"), "utf8");
+  for (const line of envFile.split("\n")) {
+    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2];
+  }
+} catch {
+  /* no .env — fine */
+}
+
 const db = new PGlite(DATA_DIR);
 let chain = Promise.resolve();
 // PGlite returns date columns as JS Date — normalize to plain strings
@@ -95,6 +106,9 @@ const slugify = (s) =>
   String(s).toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/[\s_]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 
 // ---------- boot ----------
+// PRODUCTION-CLEAN: nothing is seeded. The app starts empty — 0 salons,
+// 0 bookings, 0 users. Accounts are created by the operator via the
+// bootstrap endpoint (guarded by LOCAL_API_SECRET) or scripts/local-user.mjs.
 async function boot() {
   const hasSalons = await q(`select to_regclass('public.salons') is not null as ok`);
   if (!hasSalons[0].ok) {
@@ -102,66 +116,9 @@ async function boot() {
     await db.exec(schema);
     console.log("[boot] schema created");
   }
-  // demo users (email/password — emulating Supabase Auth locally)
-  const hash = (pw) => crypto.createHash("sha256").update("bookkar-local|" + pw).digest("hex");
-  await q(
-    `insert into local_auth_users (email, password_hash, role) values ($1,$2,'admin') on conflict (email) do nothing`,
-    ["admin@bookkar.pk", hash("demo1234")]
-  );
-  const glow = await q(`select id from salons where slug = 'glow-salon'`);
-  await q(
-    `insert into local_auth_users (email, password_hash, role) values ($1,$2,'owner') on conflict (email) do nothing`,
-    ["glow@bookkar.pk", hash("demo1234")]
-  );
-
-  // demo salons
-  const salons = await q(`select count(*)::int as c from salons`);
-  if (salons[0].c === 0) {
-    const kd = karachiNow().date;
-    const paidUntil = addDays(kd.slice(0, 8) + "01", 0).replace(/-\d\d$/, "-01"); // 1st of this month
-    const nextMonth1 = addDays(paidUntil, 31).slice(0, 8) + "01";
-    await q(
-      `insert into salons (id, slug, name, area, address, phone, whatsapp_number, photo_color, accent_color, rating, is_active, is_paid, paid_until) values
-        ('a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1','glow-salon','Glow Salon','DHA Phase 5','Shop 12, Radnik Plaza, Commercial Market, DHA Phase 5, Lahore','0321-1111111','0328-4555527','#034102','#FF5400',4.9,true,true,$1),
-        ('b2222222-b2b2-b2b2-b2b2-b2b2b2b2b2b2','cutting-edge','Cutting Edge','Johar Town','Shop 4, Abid Market Rd, Block B1, Johar Town, Lahore','0345-2222222','0345-2222222','#1D1D1D','#D9FF3D',4.7,true,true,$1),
-        ('c3333333-c3c3-c3c3-c3c3-c3c3c3c3c3c3','her-shelbys','HER by Shelby''s Style','DHA Phase 6','2nd Floor, Y Block Market, DHA Phase 6, Lahore','0333-3333333','0333-3333333','#5E0B3D','#FFC2D1',4.8,true,true,$1)`,
-      [nextMonth1]
-    );
-    await q(
-      `insert into services (salon_id, name, price_pkr, duration_mins, category) values
-        ('a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1','Women Haircut',2500,45,'Hair'),
-        ('a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1','Facial',5000,60,'Facial'),
-        ('a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1','Manicure',3000,40,'Nails'),
-        ('b2222222-b2b2-b2b2-b2b2-b2b2b2b2b2b2','Men Haircut',1500,30,'Hair'),
-        ('b2222222-b2b2-b2b2-b2b2-b2b2b2b2b2b2','Beard Trim',800,20,'Hair'),
-        ('b2222222-b2b2-b2b2-b2b2-b2b2b2b2b2b2','Hair Wash + Style',1200,30,'Hair'),
-        ('c3333333-c3c3-c3c3-c3c3-c3c3c3c3c3c3','Bridal Makeup',25000,120,'Makeup'),
-        ('c3333333-c3c3-c3c3-c3c3-c3c3c3c3c3c3','Party Makeup',12000,90,'Makeup'),
-        ('c3333333-c3c3-c3c3-c3c3-c3c3c3c3c3c3','Hair Spa',6000,60,'Hair')`
-    );
-    // owner + admin links
-    await q(
-      `insert into salon_owners (user_id, salon_id, role)
-       select u.id, 'a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1', 'owner' from local_auth_users u where u.email='glow@bookkar.pk'`
-    );
-    await q(
-      `insert into salon_owners (user_id, salon_id, role)
-       select u.id, null, 'admin' from local_auth_users u where u.email='admin@bookkar.pk'`
-    );
-    // Glow Salon: 3 bookings today (2 confirmed, 1 pending) — on the 45-min grid
-    await q(
-      `insert into bookings (salon_id, service_id, service_name, customer_name, customer_phone, date, time_slot, status)
-       select 'a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1', s.id, s.name, v.cname, v.cphone, $1, v.slot, v.status
-       from (values
-         ('Women Haircut','Ayesha Khan','0301-2223344','11:30 AM','confirmed'),
-         ('Facial','Fatima Noor','0333-5556677','01:45 PM','confirmed'),
-         ('Manicure','Zainab Ali','0345-8889900','03:15 PM','pending')
-       ) as v(sname,cname,cphone,slot,status)
-       join services s on s.salon_id='a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1' and s.name = v.sname`,
-      [kd]
-    );
-    console.log("[boot] demo data seeded");
-  }
+  const counts = await q(`select (select count(*) from salons)::int salons, (select count(*) from bookings)::int bookings, (select count(*) from local_auth_users)::int users`);
+  console.log(`[boot] clean start — salons: ${counts[0].salons}, bookings: ${counts[0].bookings}, users: ${counts[0].users}`);
+  if (!process.env.LOCAL_API_SECRET) console.log("[boot] LOCAL_API_SECRET not set — /api/_bootstrap disabled (cp .env.example .env to enable)");
   console.log("[boot] ready");
 }
 
@@ -194,7 +151,7 @@ async function requireOwner(req, res) {
   const user = await requireAuth(req, res);
   if (!user) return null;
   if (!user.salon_id) {
-    res.status(403).json({ error: "FORBIDDEN", message: "Salon owner only" });
+    res.status(403).json({ error: "NO_SALON", message: "No salon assigned yet. Contact BookKar on WhatsApp." });
     return null;
   }
   return user;
@@ -243,6 +200,40 @@ app.post("/api/auth/logout", ah(async (req, res) => {
   const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
   if (token) await q(`delete from sessions where token = $1`, [token]);
   res.json({ ok: true });
+}));
+
+// ---------- OPERATOR BOOTSTRAP (local dev only) ----------
+// Creates/updates real accounts. Guarded by LOCAL_API_SECRET — this endpoint
+// ships only in the local dev server, never in the production build.
+// CLI wrapper: node scripts/local-user.mjs add <email> <password> <role> [salonId]
+app.post("/api/_bootstrap", ah(async (req, res) => {
+  const secret = process.env.LOCAL_API_SECRET || "";
+  if (!secret || req.header("x-bootstrap-secret") !== secret) {
+    return res.status(403).json({ error: "FORBIDDEN", message: "Bootstrap disabled — set LOCAL_API_SECRET" });
+  }
+  const { email, password, role, salonId } = req.body || {};
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || ""))) return res.status(400).json({ error: "INVALID", message: "Valid email required" });
+  if (!password || String(password).length < 6) return res.status(400).json({ error: "INVALID", message: "Password min 6 chars" });
+  if (!["admin", "owner"].includes(role)) return res.status(400).json({ error: "INVALID", message: "role must be admin or owner" });
+  const hash = crypto.createHash("sha256").update("bookkar-local|" + password).digest("hex");
+  const users = await q(
+    `insert into local_auth_users (email, password_hash, role) values ($1,$2,$3)
+     on conflict (email) do update set password_hash = excluded.password_hash, role = excluded.role
+     returning id, email, role`,
+    [String(email).toLowerCase(), hash, role]
+  );
+  const user = users[0];
+  let linked = null;
+  if (salonId) {
+    const salon = await q(`select id from salons where id = $1`, [salonId]);
+    if (!salon[0]) return res.status(404).json({ error: "NOT_FOUND", message: "salonId does not exist" });
+    const existing = await q(`select id from salon_owners where user_id = $1 and salon_id = $2`, [user.id, salonId]);
+    if (!existing[0]) {
+      await q(`insert into salon_owners (user_id, salon_id, role) values ($1,$2,'owner')`, [user.id, salonId]);
+      linked = salonId;
+    } else linked = salonId;
+  }
+  res.json({ ok: true, user: { id: user.id, email: user.email, role: user.role }, salonId: linked });
 }));
 
 // ---------- PUBLIC ----------

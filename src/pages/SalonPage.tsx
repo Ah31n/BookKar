@@ -584,7 +584,7 @@ export default function SalonPage() {
                 <Label htmlFor="bk-name">Name *</Label>
                 <Input
                   id="bk-name"
-                  placeholder="e.g. Ayesha Khan"
+                  placeholder="Your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onBlur={() => setTouched(true)}

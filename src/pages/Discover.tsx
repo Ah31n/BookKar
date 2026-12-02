@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, SearchX } from "lucide-react";
-import { PublicNav, Footer } from "@/components/chrome";
+import { MapPin, SearchX, MessageCircle } from "lucide-react";
+import { PublicNav, Footer, bookKarWaLink } from "@/components/chrome";
 import { FadeUp, Stagger, StaggerItem, RatingBadge, EmptyState } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { dataApi, type SalonCard } from "@/lib/data";
@@ -97,22 +97,40 @@ export default function Discover() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyState
-              icon={<SearchX size={26} strokeWidth={2.5} />}
-              title="No salons here yet"
-              sub="Try another area or service — new salons join every week."
-              action={
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={() => {
-                    setArea(null);
-                    setCategory(null);
-                  }}
-                >
-                  Clear filters
-                </button>
-              }
-            />
+            salons.length === 0 ? (
+              <EmptyState
+                icon={<SearchX size={26} strokeWidth={2.5} />}
+                title="No salons live yet"
+                sub="New salons join every week — salons ko BookKar par le aayein."
+                action={
+                  <a
+                    href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-wa"
+                  >
+                    <MessageCircle size={16} strokeWidth={3} /> WhatsApp Us
+                  </a>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<SearchX size={26} strokeWidth={2.5} />}
+                title="No salons here yet"
+                sub="Try another area or service — new salons join every week."
+                action={
+                  <button
+                    className="btn-secondary btn-sm"
+                    onClick={() => {
+                      setArea(null);
+                      setCategory(null);
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                }
+              />
+            )
           ) : (
             <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((s) => (

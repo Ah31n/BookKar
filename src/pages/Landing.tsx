@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Link2, MousePointerClick, MessageCircle, Check, CalendarCheck, Banknote,
-  Infinity as InfinityIcon, SlidersHorizontal, LifeBuoy, ChevronDown, MapPin, ArrowRight,
+  Infinity as InfinityIcon, SlidersHorizontal, LifeBuoy, ChevronDown, MapPin, ArrowRight, Store,
 } from "lucide-react";
 import { PublicNav, Footer, bookKarWaLink } from "@/components/chrome";
-import { FadeUp, Tape, Sticker, Logo, SketchUnderline, MarkerSwipe } from "@/components/bits";
+import { FadeUp, Tape, Sticker, Logo, SketchUnderline, MarkerSwipe, EmptyState } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { dataApi, type SalonCard } from "@/lib/data";
 import { pkr } from "@/lib/format";
@@ -226,10 +226,30 @@ export default function Landing() {
               </Link>
             </div>
           </FadeUp>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {salons === null
-              ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-56" />)
-              : salons.map((s, i) => (
+          <div className="mt-10">
+            {salons === null ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56" />)}
+              </div>
+            ) : salons.length === 0 ? (
+              <EmptyState
+                icon={<Store size={26} strokeWidth={2.5} />}
+                title="New salons joining soon"
+                sub="Get BookKar to be first in your area."
+                action={
+                  <a
+                    href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                  >
+                    <MessageCircle size={16} strokeWidth={3} /> Get BookKar
+                  </a>
+                }
+              />
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {salons.map((s, i) => (
                   <FadeUp key={s.id} delay={i * 0.06}>
                     <Link to={`/s/${s.slug}`} className="block" aria-label={`Book at ${s.name}`}>
                       <Card hover className={cn("overflow-hidden", TILTS[i % TILTS.length])}>
@@ -254,6 +274,8 @@ export default function Landing() {
                     </Link>
                   </FadeUp>
                 ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

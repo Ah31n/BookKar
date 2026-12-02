@@ -167,7 +167,7 @@ export const supabaseImpl: DataApi = {
     const { data: session } = await client().auth.getUser();
     if (!session.user) throw new DataError("UNAUTHORIZED", "Login required");
     const prof = await profileFromUser(session.user);
-    if (!prof?.salonId) throw new DataError("FORBIDDEN", "No salon linked to this account");
+    if (!prof?.salonId) throw new DataError("NO_SALON", "No salon assigned yet. Contact BookKar on WhatsApp.");
     const { data: salon, error } = await client().from("salons").select("*").eq("id", prof.salonId).maybeSingle();
     if (error || !salon) boom(error);
     const kd = todayK();

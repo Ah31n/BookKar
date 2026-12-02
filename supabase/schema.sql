@@ -327,94 +327,25 @@ grant execute on function public.admin_delete_salon(uuid) to authenticated;
 grant execute on function public.admin_assert() to authenticated;
 
 -- ============================================================
--- DEMO DATA (first load) — idempotent
+
 -- ============================================================
-
--- Demo auth users. If this fails on your Supabase project, simply create the
--- two users from Dashboard → Authentication → Add user (emails + password
--- demo1234) and skip to the salon_owners inserts, matching the ids.
-do $$
-declare
-  v_admin uuid := '11111111-1111-1111-1111-111111111111';
-  v_glow  uuid := '22222222-2222-2222-2222-222222222222';
-begin
-  insert into auth.users (instance_id, id, aud, role, email, encrypted_password,
-                          email_confirmed_at, created_at, updated_at,
-                          raw_user_meta_data, raw_app_meta_data)
-  values ('00000000-0000-0000-0000-000000000000', v_admin, 'authenticated', 'authenticated',
-          'admin@bookkar.pk', crypt('demo1234', 'bf'), now(), now(), now(),
-          '{"provider":"email","providers":["email"]}', '{}'),
-         ('00000000-0000-0000-0000-000000000000', v_glow, 'authenticated', 'authenticated',
-          'glow@bookkar.pk', crypt('demo1234', 'bf'), now(), now(), now(),
-          '{"provider":"email","providers":["email"]}', '{}')
-  on conflict (id) do nothing;
-
-  insert into auth.identities (id, user_id, provider_id, identity_data, last_sign_in_at, created_at, updated_at)
-  values (v_admin, v_admin, 'email', jsonb_build_object('sub', v_admin, 'email', 'admin@bookkar.pk', 'email_verified', true), now(), now(), now()),
-         (v_glow, v_glow, 'email', jsonb_build_object('sub', v_glow, 'email', 'glow@bookkar.pk', 'email_verified', true), now(), now(), now())
-  on conflict (provider_id, id) do nothing;
-exception when others then
-  raise notice 'auth users seed skipped (%) — create demo users in the dashboard instead', sqlerrm;
-end $$;
-
--- Salons ------------------------------------------------------
-insert into public.salons (id, slug, name, area, address, phone, whatsapp_number,
-                           photo_color, accent_color, rating, is_active, is_paid, paid_until)
-values
-  ('a1111111-a1a1-a1a1-a1a1-a1a1a1a1a1a1', 'glow-salon', 'Glow Salon', 'DHA Phase 5',
-   'Shop 12, Radnik Plaza, Commercial Market, DHA Phase 5, Lahore', '0321-1111111', '0328-4555527',
-   '#034102', '#FF5400', 4.9, true, true,
-   date_trunc('month', (now() at time zone 'Asia/Karachi')::date)::date + interval '1 month'),
-  ('b2222222-b2b2-b2b2-b2b2-b2b2b2b2b2b2', 'cutting-edge', 'Cutting Edge', 'Johar Town',
-   'Shop 4, Abid Market Rd, Block B1, Johar Town, Lahore', '0345-2222222', '0345-2222222',
-   '#1D1D1D', '#D9FF3D', 4.7, true, true,
-   date_trunc('month', (now() at time zone 'Asia/Karachi')::date)::date + interval '1 month'),
-  ('c3333333-c3c3-c3c3-c3c3-c3c3c3c3c3c3', 'her-shelbys', 'HER by Shelby''s Style', 'DHA Phase 6',
-   '2nd Floor, Y Block Market, DHA Phase 6, Lahore', '0333-3333333', '0333-3333333',
-   '#5E0B3D', '#FFC2D1', 4.8, true, true,
-   date_trunc('month', (now() at time zone 'Asia/Karachi')::date)::date + interval '1 month')
-on conflict (slug) do nothing;
-
--- Services ----------------------------------------------------
-insert into public.services (salon_id, name, price_pkr, duration_mins, category)
-select s.id, v.name, v.price, v.mins, v.cat
-from public.salons s
-join (values
-  ('glow-salon','Women Haircut',2500,45,'Hair'),
-  ('glow-salon','Facial',5000,60,'Facial'),
-  ('glow-salon','Manicure',3000,40,'Nails'),
-  ('cutting-edge','Men Haircut',1500,30,'Hair'),
-  ('cutting-edge','Beard Trim',800,20,'Hair'),
-  ('cutting-edge','Hair Wash + Style',1200,30,'Hair'),
-  ('her-shelbys','Bridal Makeup',25000,120,'Makeup'),
-  ('her-shelbys','Party Makeup',12000,90,'Makeup'),
-  ('her-shelbys','Hair Spa',6000,60,'Hair')
-) as v(slug,name,price,mins,cat) on v.slug = s.slug
-where not exists (
-  select 1 from public.services x where x.salon_id = s.id and x.name = v.name
-);
-
--- Salon owner link --------------------------------------------
-insert into public.salon_owners (user_id, salon_id, role)
-values ('22222222-2222-2222-2222-222222222222',
-        (select id from public.salons where slug='glow-salon'), 'owner'),
-       ('11111111-1111-1111-1111-111111111111', null, 'admin')
-on conflict (user_id, salon_id) do nothing;
-
--- Glow Salon: 3 bookings today (2 confirmed, 1 pending) --------
-do $$
-declare
-  v_salon uuid := (select id from public.salons where slug='glow-salon');
-  v_today date := (now() at time zone 'Asia/Karachi')::date;
-begin
-  if not exists (select 1 from public.bookings where salon_id = v_salon and date = v_today) then
-    insert into public.bookings (salon_id, service_id, service_name, customer_name, customer_phone, date, time_slot, status)
-    values
-      (v_salon, (select id from public.services where salon_id = v_salon and name='Women Haircut'),
-       'Women Haircut', 'Ayesha Khan', '0301-2223344', v_today, '11:30 AM', 'confirmed'),
-      (v_salon, (select id from public.services where salon_id = v_salon and name='Facial'),
-       'Facial', 'Fatima Noor', '0333-5556677', v_today, '01:45 PM', 'confirmed'),
-      (v_salon, (select id from public.services where salon_id = v_salon and name='Manicure'),
-       'Manicure', 'Zainab Ali', '0345-8889900', v_today, '03:15 PM', 'pending');
-  end if;
-end $$;
+-- BOOTSTRAP (production) — NO demo data is seeded.
+-- The app starts completely empty: 0 salons, 0 bookings, 0 users.
+--
+-- 1. Run this file once in the Supabase SQL Editor (clean project).
+-- 2. In Authentication → Users, create your real accounts
+--    (e.g. owner@yoursalon.pk — set a strong password yourself).
+-- 3. Link each account to a role by running:
+--
+--    -- make an admin (full control room access):
+--    insert into public.salon_owners (user_id, role)
+--      select id, 'admin' from auth.users where email = 'you@bookkar.pk';
+--
+--    -- make a salon owner (after the admin creates the salon in /admin/add-salon):
+--    insert into public.salon_owners (user_id, salon_id, role)
+--      select u.id, s.id, 'owner' from auth.users u, public.salons s
+--      where u.email = 'owner@yoursalon.pk' and s.slug = 'your-salon';
+--
+-- Demo logins (glow@bookkar.pk / admin@bookkar.pk / demo1234) DO NOT exist
+-- anywhere in this schema — they cannot work in production.
+-- ============================================================

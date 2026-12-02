@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Lock, Sparkles } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Logo } from "@/components/bits";
 import { Card, Input, Label, Button } from "@/components/ui/core";
 import { useAuth } from "@/lib/auth";
@@ -72,30 +72,9 @@ export default function Login() {
             {busy ? "Logging in…" : "Login"}
           </Button>
         </form>
-
-        <div className="mt-6 border-t-2 border-dashed border-ink/20 pt-5">
-          <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ink/50">
-            <Sparkles size={12} /> Demo accounts (password: demo1234)
-          </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => doLogin(undefined, { email: "glow@bookkar.pk", password: "demo1234" })}
-              className="btn-secondary btn-sm"
-              disabled={busy}
-            >
-              Glow Salon (owner)
-            </button>
-            <button
-              type="button"
-              onClick={() => doLogin(undefined, { email: "admin@bookkar.pk", password: "demo1234" })}
-              className="btn-dark btn-sm"
-              disabled={busy}
-            >
-              Admin
-            </button>
-          </div>
-        </div>
+        <p className="mt-4 text-[12px] font-bold uppercase tracking-widest text-ink/50">
+          Accounts are created by BookKar staff — WhatsApp par rabta karein.
+        </p>
       </Card>
       <Link to="/salons" className="mt-6 text-[13px] font-bold uppercase tracking-wider text-ink/60 hover:text-brand">
         ← Just browsing? Find salons

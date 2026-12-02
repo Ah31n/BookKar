@@ -29,5 +29,5 @@ export const manifest = {
   slotsOk: slotsFor("10:00 AM", "08:00 PM").length > 0,
   todayOk: /^\d{4}-\d{2}-\d{2}$/.test(todayK()),
   formatOk: pkr(2500) === "2,500 PKR",
-  waMsgOk: msgBookingRequest("Glow Salon", "Haircut", "2026-01-01", "02:00 PM", "Ayesha", "0300-1234567").includes("Hi Glow Salon"),
+  waMsgOk: msgBookingRequest("Test Salon", "Haircut", "2026-01-01", "02:00 PM", "Test User", "0300-1234567").includes("Hi Test Salon"),
 };
