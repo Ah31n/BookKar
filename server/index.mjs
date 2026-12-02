@@ -172,7 +172,7 @@ app.use(express.json());
 // async auth
 async function getAuth(req) {
   const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return null;
+  if (!token || !UUID_RE.test(token)) return null;
   const rows = await q(
     `select u.id, u.email, u.role, so.salon_id
      from sessions s join local_auth_users u on u.id = s.user_id
