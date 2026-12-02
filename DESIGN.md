@@ -56,3 +56,20 @@
 - Hero collage: booking cards overlap the hero's bottom edge on desktop, stack with 12px
   gap on 375px; pricing cards overlap slightly on mobile; 32px bottom page padding.
 - Zero gradients, zero blur/glassmorphism (nav + dialog backdrop-blur removed), flat print colors only.
+
+## Phase 3 — App screens (Booking / Owner / Admin only, Landing locked)
+
+- Booking: sticker service cards (torn tape top-left, ±2° rotation, die-cut CHECK sticker when picked),
+  paper-tab date strip (today = deep green, selected = green + lime ring + check dot),
+  printed-ticket slots (8px gap, micro-offsets, TAKEN = dashed SVG strike + label),
+  torn-top receipt sticky bar, brand confirm buttons, torn-both receipt on success.
+- Owner: paper-slip timeline (tape + tilt per slip), torn ticket stat minis, status stickers
+  (pending lime / confirmed green / done grey / cancelled red struck), Done now opens the
+  WhatsApp preview dialog like Confirm/Cancel, marker-highlighted prices in Services,
+  paint-swatch accent picker, big-sticker closed-today toggle.
+- Admin: torn ticket stats with halftone ink, paper-slip bookings overview, mobile salon
+  slips with tape, sticker-card initial services in Add Salon.
+- Readability: all low-opacity ink text in these screens raised to ≥ 60% ink; placeholders ≥ 50%.
+- New primitives: `.torn-top`, `.torn-both` (clip-path jags), `.ticket-shadow`
+  (drop-shadow follows the torn silhouette — hard, no blur), `TakenStrike` (inline SVG).
+

@@ -42,12 +42,12 @@ Card.displayName = "Card";
 
 // ---------- Input / Textarea / Select / Label ----------
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
-  <input ref={ref} className={cn("min-h-[44px] w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink/35 transition-shadow focus:border-brand focus:shadow-input focus:outline-none", className)} {...props} />
+  <input ref={ref} className={cn("min-h-[44px] w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink/50 transition-shadow focus:border-brand focus:shadow-input focus:outline-none", className)} {...props} />
 ));
 Input.displayName = "Input";
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn("min-h-[80px] w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink/35 transition-shadow focus:border-brand focus:shadow-input focus:outline-none", className)} {...props} />
+  <textarea ref={ref} className={cn("min-h-[80px] w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink/50 transition-shadow focus:border-brand focus:shadow-input focus:outline-none", className)} {...props} />
 ));
 Textarea.displayName = "Textarea";
 

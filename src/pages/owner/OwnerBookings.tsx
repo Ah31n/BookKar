@@ -7,6 +7,7 @@ import { useOwner } from "./OwnerLayout";
 import { dataApi, type Booking, type BookingStatus } from "@/lib/data";
 import { humanDate, labelToMinutes, relativeDay, todayK } from "@/lib/time";
 import { phoneDisplay, msgBookingConfirmed, waLink } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const STATUSES: (BookingStatus | "all")[] = ["all", "pending", "confirmed", "cancelled", "done"];
 
@@ -58,7 +59,7 @@ export default function OwnerBookings() {
       <FadeUp delay={0.04}>
         <Card className="grid gap-3 p-4 sm:grid-cols-[1fr,180px,180px,auto]">
           <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/60" />
             <Input className="pl-9" placeholder="Search name, phone, service…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search bookings" />
           </div>
           <div>
@@ -83,7 +84,7 @@ export default function OwnerBookings() {
         </Card>
       </FadeUp>
 
-      <p className="num text-[13px] font-extrabold uppercase tracking-widest text-ink/50">
+      <p className="num text-[13px] font-extrabold uppercase tracking-widest text-ink/65">
         {bookings === null ? "Loading…" : `${sorted.length} booking${sorted.length === 1 ? "" : "s"}`}
       </p>
 
@@ -99,11 +100,11 @@ export default function OwnerBookings() {
         <div className="space-y-3">
           {sorted.map((b, i) => (
             <FadeUp key={b.id} delay={Math.min(i * 0.02, 0.2)}>
-              <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+              <Card className={cn("flex flex-col gap-3 p-4 sm:flex-row sm:items-center", ["tilt-a", "tilt-c", "tilt-b"][i % 3])}>
                 <div className="w-full shrink-0 sm:w-[130px]">
-                  <p className="text-[12px] font-extrabold uppercase tracking-wider text-ink/50">{relativeDay(b.date)}</p>
+                  <p className="text-[12px] font-extrabold uppercase tracking-wider text-ink/65">{relativeDay(b.date)}</p>
                   <p className="num font-display text-xl leading-tight">{b.time_slot}</p>
-                  <p className="num text-[12px] font-semibold text-ink/55">{humanDate(b.date)}</p>
+                  <p className="num text-[12px] font-semibold text-ink/70">{humanDate(b.date)}</p>
                 </div>
                 <div className="min-w-0 flex-1 sm:border-l-2 sm:border-dashed sm:border-ink/20 sm:pl-4">
                   <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +130,7 @@ export default function OwnerBookings() {
           ))}
         </div>
       )}
-      <p className="pb-2 text-[11px] font-bold uppercase tracking-widest text-ink/40">Showing bookings for {salon.name}</p>
+      <p className="pb-2 text-[11px] font-bold uppercase tracking-widest text-ink/60">Showing bookings for {salon.name}</p>
     </div>
   );
 }

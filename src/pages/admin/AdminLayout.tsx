@@ -22,7 +22,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-40 border-b-2 border-ink bg-deepgreen text-paper">
+      <header className="halftone-paper sticky top-0 z-40 border-b-2 border-ink bg-deepgreen text-paper">
         <div className="container-bk flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link to="/" aria-label="BookKar home">

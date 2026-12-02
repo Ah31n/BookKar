@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, MessageCircle, Power } from "lucide-react";
 import { Card, Input, Select, Label, Button, Skeleton } from "@/components/ui/core";
 import { Switch } from "@/components/ui/switch";
-import { FadeUp } from "@/components/bits";
+import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { useOwner, ShareLinkCard } from "./OwnerLayout";
 import { dataApi, type Salon } from "@/lib/data";
@@ -91,7 +91,7 @@ export default function OwnerSettings() {
     <div className="mx-auto max-w-2xl space-y-6">
       <FadeUp>
         <h1 className="headline text-3xl md:text-4xl">Settings</h1>
-        <p className="text-[13px] font-semibold text-ink/55">Everything here shows on your public page instantly.</p>
+        <p className="text-[13px] font-semibold text-ink/70">Everything here shows on your public page instantly.</p>
       </FadeUp>
 
       <FadeUp delay={0.03}>
@@ -118,7 +118,7 @@ export default function OwnerSettings() {
               <div>
                 <Label htmlFor="st-accent">Accent color</Label>
                 <div className="flex gap-2" role="radiogroup" aria-label="Accent color">
-                  {ACCENTS.map((c) => (
+                  {ACCENTS.map((c, i) => (
                     <button
                       key={c.hex}
                       role="radio"
@@ -126,7 +126,8 @@ export default function OwnerSettings() {
                       aria-label={c.name}
                       onClick={() => set("accent_color", c.hex)}
                       className={cn(
-                        "h-11 w-11 rounded-xl border-2 border-ink transition-transform active:scale-90",
+                        "h-11 w-11 rounded-xl border-2 border-ink shadow-hardsm transition-transform active:scale-90",
+                        ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "rotate-3"][i],
                         form.accent_color === c.hex && "ring-2 ring-ink ring-offset-2 ring-offset-white"
                       )}
                       style={{ background: c.hex }}
@@ -156,7 +157,8 @@ export default function OwnerSettings() {
       </FadeUp>
 
       <FadeUp delay={0.07}>
-        <Card className="p-5">
+        <Card className="tilt-c p-5">
+          <Tape className="tape-top" rot={-3} />
           <h2 className="font-display text-xl uppercase">Working hours</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -197,7 +199,7 @@ export default function OwnerSettings() {
               })}
             </div>
           </div>
-          <div className="mt-5 flex items-center justify-between rounded-xl border-2 border-ink bg-softpink px-4 py-3">
+          <div className="mt-5 flex rotate-[-0.75deg] items-center justify-between rounded-xl border-2 border-ink bg-softpink px-4 py-3 sticker-cut">
             <div className="flex items-center gap-2.5">
               <Power size={18} strokeWidth={2.5} />
               <div>

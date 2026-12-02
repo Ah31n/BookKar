@@ -223,6 +223,37 @@ body::after {
     transform: rotate(-1.4deg);
   }
 
+  /* ---- printed tickets & receipt slips: torn edges (clip-path) ----
+     drop-shadow follows the torn silhouette — a hard print shadow, no blur */
+  .torn-top {
+    clip-path: polygon(
+      0% 12px, 4% 5px, 8% 13px, 12% 6px, 16% 12px, 20% 4px, 24% 12px, 28% 6px,
+      32% 13px, 36% 5px, 40% 12px, 44% 6px, 48% 13px, 52% 5px, 56% 12px,
+      60% 6px, 64% 13px, 68% 5px, 72% 12px, 76% 6px, 80% 13px, 84% 5px,
+      88% 12px, 92% 6px, 96% 12px, 100% 5px, 100% 100%, 0% 100%
+    );
+  }
+  .torn-both {
+    clip-path: polygon(
+      0% 10px, 4% 4px, 8% 12px, 12% 5px, 16% 11px, 20% 4px, 24% 12px, 28% 5px,
+      32% 11px, 36% 4px, 40% 12px, 44% 5px, 48% 11px, 52% 4px, 56% 12px,
+      60% 5px, 64% 11px, 68% 4px, 72% 12px, 76% 5px, 80% 11px, 84% 4px,
+      88% 12px, 92% 5px, 96% 11px, 100% 4px,
+      100% calc(100% - 10px), 96% calc(100% - 4px), 92% calc(100% - 12px),
+      88% calc(100% - 5px), 84% calc(100% - 11px), 80% calc(100% - 4px),
+      76% calc(100% - 12px), 72% calc(100% - 5px), 68% calc(100% - 11px),
+      64% calc(100% - 4px), 60% calc(100% - 12px), 56% calc(100% - 5px),
+      52% calc(100% - 11px), 48% calc(100% - 4px), 44% calc(100% - 12px),
+      40% calc(100% - 5px), 36% calc(100% - 11px), 32% calc(100% - 4px),
+      28% calc(100% - 12px), 24% calc(100% - 5px), 20% calc(100% - 11px),
+      16% calc(100% - 4px), 12% calc(100% - 12px), 8% calc(100% - 5px),
+      4% calc(100% - 11px), 0% calc(100% - 4px)
+    );
+  }
+  .ticket-shadow {
+    filter: drop-shadow(3px 4px 0 rgba(17, 17, 17, 0.9));
+  }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;

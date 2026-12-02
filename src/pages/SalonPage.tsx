@@ -6,7 +6,7 @@ import {
   ChevronLeft, BadgeCheck, PartyPopper, Phone,
 } from "lucide-react";
 import {
-  FadeUp, Stagger, StaggerItem, Tape, CategoryBadge, RatingBadge, Confetti, EmptyState,
+  FadeUp, Stagger, StaggerItem, Tape, CategoryBadge, RatingBadge, Confetti, EmptyState, TakenStrike, Sticker,
 } from "@/components/bits";
 import { Card, Input, Label, Textarea, Skeleton, Button } from "@/components/ui/core";
 import { useToast } from "@/components/Toast";
@@ -317,7 +317,7 @@ export default function SalonPage() {
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
               <Card className="p-7 text-center">
                 <Tape className="tape-top" rot={-2} />
-                <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-ink bg-lime shadow-hard">
+                <div className="sticker-cut relative mx-auto flex h-20 w-20 rotate-[-2deg] items-center justify-center rounded-full border-2 border-ink bg-lime">
                   <Check size={38} strokeWidth={4} className="text-ink" />
                   <span className="absolute -right-2 -top-2 rotate-12 rounded-full border-2 border-ink bg-brand px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
                     New
@@ -328,10 +328,10 @@ export default function SalonPage() {
                   {salon.name} will confirm on WhatsApp shortly. Aapki booking save ho gayi hai ✓
                 </p>
 
-                <div className="mt-5 rounded-xl border-2 border-ink bg-paper p-4 text-left">
-                  <div className="flex items-center justify-between border-b-2 border-dashed border-ink/20 pb-3">
-                    <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/50">Booking</span>
-                    <span className="pill bg-[#FFD84D] text-ink" style={{ transform: "rotate(2deg)" }}>
+                <div className="torn-both ticket-shadow mt-5 border-2 border-ink bg-paper p-4 pt-6 text-left">
+                  <div className="flex items-center justify-between border-b-2 border-dashed border-ink/25 pb-3">
+                    <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/70">Booking</span>
+                    <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
                       Pending
                     </span>
                   </div>
@@ -345,19 +345,19 @@ export default function SalonPage() {
                       ["Phone", booking.customer_phone],
                     ].map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-4">
-                        <dt className="font-bold text-ink/50">{k}</dt>
+                        <dt className="font-bold text-ink/65">{k}</dt>
                         <dd className="num text-right font-bold">{v}</dd>
                       </div>
                     ))}
                   </dl>
                   <div className="mt-3 flex justify-between border-t-2 border-dashed border-ink/20 pt-3">
-                    <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/50">Total</span>
+                    <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/65">Total</span>
                     <span className="num font-display text-lg">{pkr(service?.price_pkr ?? 0)}</span>
                   </div>
                 </div>
 
                 <div className="mt-4 rounded-xl border-2 border-ink bg-wa/10 p-4 text-left">
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">WhatsApp message preview</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/65">WhatsApp message preview</p>
                   <p className="mt-2 rounded-2xl rounded-tl-sm border-2 border-ink bg-white px-3.5 py-2.5 text-[13px] font-medium leading-relaxed">{msg}</p>
                 </div>
 
@@ -384,31 +384,31 @@ export default function SalonPage() {
   const summaryContent = (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/50">Your booking</span>
+        <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/65">Your booking</span>
         <BadgeCheck size={16} className="text-deepgreen" />
       </div>
       <div className="mt-3 space-y-2 text-[14px]">
         <div className="flex justify-between gap-3">
-          <span className="font-bold text-ink/50">Service</span>
-          <span className="text-right font-bold">{service ? service.name : <span className="text-ink/40">Pick one ↑</span>}</span>
+          <span className="font-bold text-ink/65">Service</span>
+          <span className="text-right font-bold">{service ? service.name : <span className="text-ink/60">Pick one ↑</span>}</span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="font-bold text-ink/50">Date</span>
+          <span className="font-bold text-ink/65">Date</span>
           <span className="num text-right font-bold">{time ? `${relativeDay(date)} · ${humanDate(date)}` : date ? humanDate(date) : "—"}</span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="font-bold text-ink/50">Time</span>
+          <span className="font-bold text-ink/65">Time</span>
           <span className="num text-right font-bold">{time || "—"}</span>
         </div>
       </div>
       <div className="mt-3 flex justify-between border-t-2 border-dashed border-ink/20 pt-3">
-        <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/50">Total</span>
+        <span className="text-[12px] font-extrabold uppercase tracking-widest text-ink/65">Total</span>
         <span className="num font-display text-xl">{service ? pkr(service.price_pkr) : "—"}</span>
       </div>
-      <button onClick={submit} disabled={!canSubmit || submitting} className={cn("mt-4 w-full", canSubmit ? "btn-wa" : "btn-secondary")}>
+      <button onClick={submit} disabled={!canSubmit || submitting} className={cn("mt-4 w-full", canSubmit ? "btn-primary" : "btn-secondary")}>
         <MessageCircle size={16} strokeWidth={3} /> {submitting ? "Booking…" : "Confirm on WhatsApp"}
       </button>
-      <p className="mt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink/40">No app · No account · No login</p>
+      <p className="mt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink/60">No app · No account · No login</p>
     </>
   );
 
@@ -426,7 +426,7 @@ export default function SalonPage() {
                 <span className="text-brand">1 ·</span> Pick a service
               </h2>
             </FadeUp>
-            <Stagger className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Stagger className="mt-5 grid gap-4 sm:grid-cols-2">
               {services.map((s, svcIdx) => {
                 const active = service?.id === s.id;
                 return (
@@ -436,11 +436,17 @@ export default function SalonPage() {
                       aria-pressed={active}
                       className={cn(
                         "relative w-full rounded-2xl border-2 border-ink bg-white p-4 text-left shadow-hard transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:-translate-y-0.5",
-                        !active && ["tilt-a", "tilt-b", "tilt-c"][svcIdx % 3],
+                        !active && ["-rotate-[1.6deg]", "rotate-[1.2deg]", "-rotate-[0.9deg]", "rotate-[2deg]"][svcIdx % 4],
                         active && "-rotate-1 border-brand bg-white ring-2 ring-brand"
                       )}
                     >
-                      {active && <Tape tone="tape-lime" className="-top-3 right-5" rot={6} />}
+                      {/* torn tape on the top edge — left side only, never over the badge or check */}
+                      <Tape tone={active ? "tape-lime" : ""} className="-top-3 left-6" rot={svcIdx % 2 === 0 ? -4 : 3} />
+                      {active && (
+                        <span className="pill sticker-cut absolute -top-3.5 right-4 z-10 rotate-[4deg] bg-brand text-white">
+                          <Check size={11} strokeWidth={4} /> Picked
+                        </span>
+                      )}
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <CategoryBadge category={s.category} />
@@ -491,15 +497,16 @@ export default function SalonPage() {
                     onClick={() => setDate(d)}
                     aria-pressed={selected}
                     className={cn(
-                      "flex min-h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-ink px-2 transition-all active:scale-95",
+                      "relative flex min-h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-t-xl rounded-b-lg border-2 border-b-0 border-ink px-2 transition-all active:scale-95",
                       selected
-                        ? "bg-deepgreen text-paper shadow-hard"
+                        ? "-translate-y-1 bg-deepgreen text-paper shadow-uneven ring-2 ring-lime ring-offset-2 ring-offset-paper"
                         : isToday
-                          ? "bg-brand text-white"
+                          ? "bg-deepgreen text-paper"
                           : "bg-white text-ink hover:bg-paper",
-                      disabled && "cursor-not-allowed bg-ink/10 text-ink/35 line-through"
+                      disabled && "cursor-not-allowed bg-ink/10 text-ink/60 line-through"
                     )}
                   >
+                    {selected && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-ink bg-lime" aria-hidden />}
                     <span className="text-[11px] font-extrabold uppercase tracking-wider">{relativeDay(d)}</span>
                     <span className="num font-display text-2xl">{Number(d.slice(8, 10))}</span>
                     <span className="text-[11px] font-bold uppercase">{humanDate(d).split(" ")[1]}</span>
@@ -515,14 +522,14 @@ export default function SalonPage() {
               <h2 className="headline text-2xl md:text-3xl">
                 <span className="text-brand">3 ·</span> Pick a time
               </h2>
-              <p className="mt-1 text-[13px] font-semibold text-ink/50">
+              <p className="mt-1 text-[13px] font-semibold text-ink/65">
                 <Clock size={13} className="mr-1 inline" /> Every 45 mins · greyed = already booked
               </p>
             </FadeUp>
             {!slots ? (
-              <div className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-6">
+              <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
                 {Array.from({ length: 12 }).map((_, i) => (
-                  <Skeleton key={i} className="h-11" />
+                  <Skeleton key={i} className="h-[52px]" />
                 ))}
               </div>
             ) : slots.closed ? (
@@ -534,8 +541,8 @@ export default function SalonPage() {
                 <EmptyState icon={<CalendarDays size={24} strokeWidth={2.5} />} title="Closed on this day" sub={`${salon.name} is off on ${WEEKDAYS[weekday(date)]}. Pick another day.`} />
               </div>
             ) : (
-              <div className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-6">
-                {slots.slots.map((slot) => {
+              <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                {slots.slots.map((slot, i) => {
                   const disabled = slotDisabled(slot);
                   const selected = time === slot;
                   return (
@@ -544,16 +551,19 @@ export default function SalonPage() {
                       disabled={disabled}
                       onClick={() => setTime(slot)}
                       aria-pressed={selected}
+                      style={{ transform: `rotate(${[-0.5, 0.4, -0.3, 0.6, -0.4, 0.3][i % 6]}deg) translateY(${i % 2 ? 2 : 0}px)` }}
                       className={cn(
-                        "num flex min-h-[44px] items-center justify-center rounded-xl border-2 border-ink px-1 text-[13px] font-bold transition-all active:scale-95",
+                        "num relative flex min-h-[52px] flex-col items-center justify-center rounded-lg border-2 border-ink px-1 text-[12px] font-bold transition-all active:scale-95",
                         selected
-                          ? "bg-deepgreen text-paper shadow-hardsm"
+                          ? "bg-deepgreen text-paper shadow-hard"
                           : disabled
-                            ? "cursor-not-allowed bg-ink/10 text-ink/35"
+                            ? "cursor-not-allowed bg-ink/10 text-ink/60"
                             : "bg-white text-ink hover:bg-paper hover:shadow-hardsm"
                       )}
                     >
-                      {slot}
+                      {disabled && !selected && <TakenStrike />}
+                      <span>{slot}</span>
+                      {disabled && !selected && <span className="text-[8px] font-extrabold uppercase tracking-[0.18em] text-ink/60">Taken</span>}
                     </button>
                   );
                 })}
@@ -567,7 +577,7 @@ export default function SalonPage() {
               <h2 className="headline text-2xl md:text-3xl">
                 <span className="text-brand">4 ·</span> Your details
               </h2>
-              <p className="mt-1 text-[13px] font-semibold text-ink/50">No login. No password. Sirf naam aur number.</p>
+              <p className="mt-1 text-[13px] font-semibold text-ink/65">No login. No password. Sirf naam aur number.</p>
             </FadeUp>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
@@ -604,7 +614,7 @@ export default function SalonPage() {
                 <Textarea id="bk-notes" placeholder="e.g. window seat, lehenga length… anything the salon should know" value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
             </div>
-            <button onClick={submit} disabled={!canSubmit || submitting} className={cn("mt-5 w-full sm:w-auto", canSubmit ? "btn-wa px-8" : "btn-secondary px-8")}>
+            <button onClick={submit} disabled={!canSubmit || submitting} className={cn("mt-5 w-full sm:w-auto", canSubmit ? "btn-primary px-8" : "btn-secondary px-8")}>
               <MessageCircle size={16} strokeWidth={3} /> {submitting ? "Booking…" : "Confirm on WhatsApp"}
             </button>
           </section>
@@ -629,7 +639,7 @@ export default function SalonPage() {
             animate={{ y: 0 }}
             exit={{ y: 90 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:hidden"
+            className="torn-top fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-[18px] lg:hidden"
           >
             <div className="mx-auto flex max-w-[520px] items-center gap-3">
               <div className="min-w-0 flex-1">

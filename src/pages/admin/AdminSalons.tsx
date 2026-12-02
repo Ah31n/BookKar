@@ -4,7 +4,7 @@ import { ExternalLink, Pencil, BadgeDollarSign, Pause, Play, Trash2, Plus } from
 import { Card, Skeleton, Input, Select, Label, Button } from "@/components/ui/core";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { FadeUp } from "@/components/bits";
+import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { dataApi, type SalonRow } from "@/lib/data";
 import { pkr, phoneMask, slugify } from "@/lib/format";
@@ -25,7 +25,7 @@ function PaymentCell({ s }: { s: SalonRow }) {
         )}
         {overdue && <span className="pill bg-[#FF8A80] text-ink" style={{ transform: "rotate(-2deg)" }}>Overdue</span>}
       </div>
-      {s.paid_until && <span className="num text-[11px] font-bold text-ink/50">until {humanDate(s.paid_until)}</span>}
+      {s.paid_until && <span className="num text-[11px] font-bold text-ink/65">until {humanDate(s.paid_until)}</span>}
     </div>
   );
 }
@@ -114,7 +114,7 @@ export default function AdminSalons() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="headline text-3xl md:text-4xl">All Salons</h1>
-            <p className="text-[13px] font-semibold text-ink/55">Pause, mark paid, edit — takes effect on public pages instantly.</p>
+            <p className="text-[13px] font-semibold text-ink/70">Pause, mark paid, edit — takes effect on public pages instantly.</p>
           </div>
           <Link to="/admin/add-salon" className="btn-primary btn-sm">
             <Plus size={15} strokeWidth={3} /> Add Salon
@@ -152,7 +152,7 @@ export default function AdminSalons() {
                           <span className="h-7 w-7 shrink-0 rounded-lg border-2 border-ink" style={{ background: s.accent_color }} />
                           <span className="text-[14px] font-extrabold">{s.name}</span>
                         </Link>
-                        <span className="num ml-9 text-[11px] text-ink/45">/s/{s.slug}</span>
+                        <span className="num ml-9 text-[11px] text-ink/60">/s/{s.slug}</span>
                       </td>
                       <td className="px-4 py-3 text-[13px] font-bold">{s.area}</td>
                       <td className="px-4 py-3">
@@ -194,10 +194,11 @@ export default function AdminSalons() {
           </FadeUp>
 
           {/* ---------- mobile cards ---------- */}
-          <div className="space-y-4 md:hidden">
+          <div className="space-y-5 md:hidden">
             {salons.map((s, i) => (
               <FadeUp key={s.id} delay={i * 0.04}>
-                <Card className="p-4">
+                <Card className={cn(["tilt-a", "tilt-c", "tilt-b", "tilt-e", "tilt-d"][i % 5], "p-4 pt-6")}>
+                  <Tape tone={i % 2 ? "tape-pink" : ""} className="-top-3 left-8" rot={i % 2 ? 3 : -4} />
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -206,7 +207,7 @@ export default function AdminSalons() {
                           {s.name}
                         </Link>
                       </div>
-                      <p className="mt-0.5 text-[12px] font-bold text-ink/55">
+                      <p className="mt-0.5 text-[12px] font-bold text-ink/70">
                         {s.area} · <span className="num">/s/{s.slug}</span>
                       </p>
                     </div>
@@ -324,7 +325,7 @@ export default function AdminSalons() {
         </DialogContent>
       </Dialog>
 
-      <p className="num text-[12px] font-bold text-ink/40">Monthly fee {pkr(7000)} · Setup {pkr(10000)} one-time · Revenue = active paid salons × 7,000</p>
+      <p className="num text-[12px] font-bold text-ink/60">Monthly fee {pkr(7000)} · Setup {pkr(10000)} one-time · Revenue = active paid salons × 7,000</p>
     </div>
   );
 }

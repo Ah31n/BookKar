@@ -4,7 +4,7 @@ import { Plus, Trash2, Pencil, Check, X, Scissors } from "lucide-react";
 import { Card, Input, Select, Skeleton, Label, Button } from "@/components/ui/core";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { CategoryBadge, EmptyState, FadeUp } from "@/components/bits";
+import { CategoryBadge, EmptyState, FadeUp, Tape, MarkerSwipe } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { dataApi, type Service } from "@/lib/data";
 import { pkr } from "@/lib/format";
@@ -94,7 +94,7 @@ export default function OwnerServices() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="headline text-3xl md:text-4xl">Services</h1>
-            <p className="text-[13px] font-semibold text-ink/55">Tap a price to edit it — changes are live in 30 seconds.</p>
+            <p className="text-[13px] font-semibold text-ink/70">Tap a price to edit it — changes are live in 30 seconds.</p>
           </div>
           <button onClick={() => setShowAdd(true)} className="btn-primary btn-sm">
             <Plus size={15} strokeWidth={3} /> Add Service
@@ -122,10 +122,11 @@ export default function OwnerServices() {
       ) : (
         <div className="space-y-3">
           <AnimatePresence initial={false}>
-            {services.map((s) => (
+            {services.map((s, svcIdx) => (
               <motion.div key={s.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.18 }}>
-                <Card className={cn("p-4", !s.is_active && "opacity-60")}>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Card className={cn(["-rotate-[1.2deg]", "rotate-[0.9deg]", "-rotate-[0.6deg]"][svcIdx % 3], !s.is_active && "opacity-70")}>
+                  <Tape tone={svcIdx % 2 ? "tape-lime" : ""} className="-top-3 left-8" rot={svcIdx % 2 ? 3 : -4} />
+                  <div className="flex flex-col gap-3 p-4 pt-5 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <CategoryBadge category={s.category} />
@@ -158,18 +159,21 @@ export default function OwnerServices() {
                       ) : (
                         <button
                           onClick={() => setEditingPrice({ id: s.id, value: String(s.price_pkr) })}
-                          className="group flex items-center gap-2 rounded-xl border-2 border-dashed border-ink/30 px-3 py-2 transition-colors hover:border-brand hover:bg-paper"
+                          className="group flex items-center gap-2 rounded-xl border-2 border-dashed border-ink/40 px-3 py-2 transition-colors hover:border-brand hover:bg-paper"
                           title="Tap to edit price"
                         >
-                          <span className="num font-display text-xl">{pkr(s.price_pkr)}</span>
-                          <Pencil size={14} className="text-ink/40 transition-colors group-hover:text-brand" />
+                          {/* marker-highlighted price, like a real price tag swipe */}
+                          <MarkerSwipe>
+                            <span className="num font-display text-xl">{pkr(s.price_pkr)}</span>
+                          </MarkerSwipe>
+                          <Pencil size={14} className="text-ink/65 transition-colors group-hover:text-brand" />
                         </button>
                       )}
                     </div>
 
                     {/* active toggle */}
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">{s.is_active ? "Live" : "Hidden"}</span>
+                      <span className="text-[11px] font-extrabold uppercase tracking-widest text-ink/65">{s.is_active ? "Live" : "Hidden"}</span>
                       <Switch checked={s.is_active} onCheckedChange={() => toggleActive(s)} aria-label={`Toggle ${s.name}`} />
                     </div>
 

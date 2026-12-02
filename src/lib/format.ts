@@ -45,6 +45,10 @@ export function msgBookingCancelled(salon: string, service: string, date: string
   return `Hi ${name}. Your ${salon} booking (${service} on ${humanDate(date)} at ${time}) has been cancelled. Book again anytime: — BookKar`;
 }
 
+export function msgServiceDone(salon: string, service: string, name: string): string {
+  return `Hi ${name}! Your ${service} at ${salon} is done. Shukriya! — BookKar`;
+}
+
 export function slugify(s: string): string {
   return String(s)
     .toLowerCase()

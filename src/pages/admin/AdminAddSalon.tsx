@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Trash2, Check, Wand2 } from "lucide-react";
 import { Card, Input, Select, Label, Button } from "@/components/ui/core";
-import { FadeUp } from "@/components/bits";
+import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { dataApi } from "@/lib/data";
 import { phoneMask, phoneValid, slugify } from "@/lib/format";
@@ -88,7 +88,7 @@ export default function AdminAddSalon() {
     <div className="mx-auto max-w-2xl space-y-6">
       <FadeUp>
         <h1 className="headline text-3xl md:text-4xl">Add New Salon</h1>
-        <p className="text-[13px] font-semibold text-ink/55">Live instantly on /salons with its own booking page.</p>
+        <p className="text-[13px] font-semibold text-ink/70">Live instantly on /salons with its own booking page.</p>
       </FadeUp>
 
       <FadeUp delay={0.04}>
@@ -107,7 +107,7 @@ export default function AdminAddSalon() {
                 <span className="num shrink-0 rounded-xl border-2 border-ink bg-paper px-3 py-2.5 text-[14px] font-bold text-ink/60">/s/</span>
                 <Input id="ns-slug" className="num" placeholder="studio-9" value={slug} onChange={(e) => { setSlug(slugify(e.target.value)); setSlugEdited(true); }} />
               </div>
-              <p className="num mt-1.5 text-[12px] font-bold text-ink/45">Public page: bookkar.pk/s/{slugPreview}</p>
+              <p className="num mt-1.5 text-[12px] font-bold text-ink/60">Public page: bookkar.pk/s/{slugPreview}</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -177,10 +177,17 @@ export default function AdminAddSalon() {
               <Plus size={14} strokeWidth={3} /> Add row
             </button>
           </div>
-          <p className="mt-1 text-[12px] font-semibold text-ink/50">Add up to 3 at once (or more with + Add row).</p>
+          <p className="mt-1 text-[12px] font-semibold text-ink/65">Add up to 3 at once (or more with + Add row).</p>
           <div className="mt-4 space-y-3">
             {services.map((s, i) => (
-              <div key={i} className="grid grid-cols-[1fr,88px,72px] items-end gap-2 rounded-xl border-2 border-dashed border-ink/25 p-3 sm:grid-cols-[1fr,100px,88px,130px]">
+              <div
+                key={i}
+                className={cn(
+                  "relative grid grid-cols-[1fr,88px,72px] items-end gap-2 rounded-2xl border-2 border-ink bg-white p-3 pt-6 shadow-hardsm sm:grid-cols-[1fr,100px,88px,130px]",
+                  ["-rotate-[0.8deg]", "rotate-[0.7deg]", "-rotate-[0.5deg]", "rotate-[1deg]"][i % 4]
+                )}
+              >
+                {i < 3 && <Tape tone={i % 2 ? "tape-lime" : ""} className="-top-3 left-8" rot={i % 2 ? 3 : -4} />}
                 <div>
                   <Label htmlFor={`sv-name-${i}`}>Service {i + 1}</Label>
                   <Input id={`sv-name-${i}`} placeholder="e.g. Women Haircut" value={s.name} onChange={(e) => setSvc(i, { name: e.target.value })} />
@@ -215,7 +222,7 @@ export default function AdminAddSalon() {
         <Button onClick={submit} disabled={busy} className="w-full">
           <Check size={16} strokeWidth={3} /> {busy ? "Adding…" : "Add Salon — Live Instantly"}
         </Button>
-        <p className="mt-2 text-center text-[12px] font-semibold text-ink/50">
+        <p className="mt-2 text-center text-[12px] font-semibold text-ink/65">
           Setup fee 10,000 PKR one-time · First month 7,000 PKR · Salon starts Paid until 1st of next month
         </p>
       </FadeUp>

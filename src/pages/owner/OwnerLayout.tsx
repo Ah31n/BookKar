@@ -103,7 +103,7 @@ export default function OwnerLayout() {
     <OwnerCtx.Provider value={{ salon, stats, today, reload }}>
       <div className="min-h-screen bg-paper pb-24 lg:pb-10">
         {/* top bar */}
-        <header className="border-b-2 border-ink bg-deepgreen text-paper">
+        <header className="halftone-paper border-b-2 border-ink bg-deepgreen text-paper">
           <div className="container-bk py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -202,7 +202,7 @@ export function ShareLinkCard() {
     <Card className="flex items-center justify-between gap-3 bg-softpink p-4">
       <div className="min-w-0">
         <Tape className="tape-top" rot={-2} />
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/50">My booking link</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/65">My booking link</p>
         <p className="num truncate text-[14px] font-bold">bookkar.pk/s/{salon.slug}</p>
       </div>
       <button

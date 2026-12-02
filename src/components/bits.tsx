@@ -92,20 +92,44 @@ export function MarkerSwipe({ children, className }: { children: ReactNode; clas
   );
 }
 
-// ---------- Status pill ----------
+// ---------- Status sticker ----------
+// Pending = lime · Confirmed = deep green/white · Done = grey · Cancelled = red, struck through
 const STATUS_STYLE: Record<BookingStatus, { cls: string; label: string }> = {
-  pending: { cls: "bg-[#FFD84D] text-ink", label: "Pending" },
-  confirmed: { cls: "bg-lime text-ink", label: "Confirmed" },
+  pending: { cls: "bg-lime text-ink", label: "Pending" },
+  confirmed: { cls: "bg-deepgreen text-paper", label: "Confirmed" },
   done: { cls: "bg-ink/15 text-ink", label: "Done" },
-  cancelled: { cls: "bg-[#FF8A80] text-ink", label: "Cancelled" },
+  cancelled: { cls: "bg-[#FF8A80] text-ink line-through", label: "Cancelled" },
 };
 
 export function StatusPill({ status, className }: { status: BookingStatus; className?: string }) {
   const s = STATUS_STYLE[status];
   return (
-    <span className={cn("pill", s.cls, className)} style={{ transform: "rotate(-1deg)" }}>
+    <span className={cn("pill sticker-cut", s.cls, className)} style={{ transform: "rotate(-2deg)" }}>
       {s.label}
     </span>
+  );
+}
+
+// ---------- "TAKEN" ticket strike (inline SVG — dashed diagonal, not a gradient) ----------
+export function TakenStrike() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 100 44"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <line
+        x1="5"
+        y1="39"
+        x2="95"
+        y2="5"
+        stroke="rgba(17,17,17,0.45)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray="6 5"
+      />
+    </svg>
   );
 }
 
