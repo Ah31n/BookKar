@@ -47,7 +47,7 @@ export default function Discover() {
     <div className="min-h-screen">
       <PublicNav />
 
-      <section className="halftone-paper border-b-2 border-ink bg-deepgreen text-paper">
+      <section className="halftone-paper nav-safe-top border-b-2 border-ink bg-deepgreen text-paper">
         <div className="container-bk py-10 md:py-14">
           <FadeUp>
             <span className="pill bg-lime text-ink" style={{ transform: "rotate(-2deg)" }}>

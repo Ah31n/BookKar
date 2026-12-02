@@ -112,7 +112,7 @@ export default function Landing() {
       <PublicNav />
 
       {/* ================= HERO — deep green, halftone ink, collage ================= */}
-      <section className="halftone-paper relative overflow-visible border-b-2 border-ink bg-deepgreen text-paper">
+      <section className="halftone-paper nav-safe-top relative overflow-visible border-b-2 border-ink bg-deepgreen text-paper">
         <div className="container-bk grid items-start gap-6 py-12 pb-14 md:grid-cols-2 md:py-16 md:pb-10">
           <div>
             <FadeUp>
@@ -182,7 +182,7 @@ export default function Landing() {
       <MarqueeStrip />
 
       {/* ================= HOW IT WORKS ================= */}
-      <section className="container-bk py-16 md:py-24">
+      <section id="how-it-works" className="container-bk py-16 md:py-24">
         <FadeUp>
           <span className="pill sticker-cut bg-softpink text-ink" style={{ transform: "rotate(-3deg)" }}>
             How it works
@@ -211,7 +211,7 @@ export default function Landing() {
       </section>
 
       {/* ================= DEMO SALONS ================= */}
-      <section className="border-y-2 border-ink bg-white/40 py-16 md:py-24">
+      <section id="demo-salons" className="border-y-2 border-ink bg-white/40 py-16 md:py-24">
         <div className="container-bk">
           <FadeUp>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -354,7 +354,7 @@ export default function Landing() {
       </section>
 
       {/* ================= WHAT YOU GET ================= */}
-      <section className="halftone-paper border-y-2 border-ink bg-deepgreen py-16 text-paper md:py-24">
+      <section id="what-you-get" className="halftone-paper border-y-2 border-ink bg-deepgreen py-16 text-paper md:py-24">
         <div className="container-bk">
           <FadeUp>
             <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
@@ -386,7 +386,7 @@ export default function Landing() {
       </section>
 
       {/* ================= FAQ ================= */}
-      <section className="container-bk py-16 md:py-24">
+      <section id="faq" className="container-bk py-16 md:py-24">
         <FadeUp>
           <span className="pill sticker-cut bg-softpink text-ink" style={{ transform: "rotate(-2deg)" }}>
             FAQ

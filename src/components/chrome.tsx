@@ -44,7 +44,12 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-[15px] font-medium text-paper/80">
               Book in 30 seconds. No app. No calls. No missed customers.
             </p>
-            <p className="mt-2 text-[13px] text-paper/60">Made in Lahore · سروسز پاکستان</p>
+            <p className="mt-2 text-[13px] text-paper/60">
+              Made in Lahore ·{" "}
+              <span dir="rtl" lang="ur" className="urdu inline-block align-middle text-[14px] text-white">
+                سروسز پاکستان
+              </span>
+            </p>
           </div>
           <div className="flex flex-col gap-3">
             <a

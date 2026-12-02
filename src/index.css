@@ -17,6 +17,24 @@ body {
   scroll-behavior: smooth;
 }
 
+/* ============================================================
+   STICKY NAV OFFSETS
+   Nav is 64px tall (h-16). Anchor jumps land 100px down so
+   section titles always sit fully below the nav.
+   ============================================================ */
+html {
+  scroll-padding-top: 100px;
+}
+section[id],
+h2 {
+  scroll-margin-top: 100px;
+}
+
+/* first content section after the sticky public nav — never starts under it */
+.nav-safe-top {
+  padding-top: 12px;
+}
+
 body {
   @apply bg-paper text-ink font-sans antialiased;
   font-feature-settings: "ss01";

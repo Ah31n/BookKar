@@ -202,7 +202,7 @@ export default function SalonPage() {
 
   // ---------- header block (shared) ----------
   const header = (
-    <section className="relative border-b-2 border-ink" style={{ background: salon.photo_color }}>
+    <section className="nav-safe-top relative border-b-2 border-ink" style={{ background: salon.photo_color }}>
       <div className="halftone-ink pointer-events-none absolute inset-0" aria-hidden />
       <div className="container-bk relative py-10 text-paper md:py-14">
         <div className="flex items-center justify-between gap-3">
