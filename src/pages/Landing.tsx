@@ -86,9 +86,6 @@ export default function Landing() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link to="/salons" className="btn-lime">
-                  See Live Demo Salons <ArrowRight size={16} strokeWidth={3} />
-                </Link>
                 <a
                   href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
                   target="_blank"
@@ -158,10 +155,7 @@ export default function Landing() {
           <FadeUp>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
-                  Live demos
-                </span>
-                <h2 className="headline misprint mt-4 text-4xl md:text-5xl">Try it like a customer</h2>
+                <h2 className="headline misprint text-4xl md:text-5xl">Try it like a customer</h2>
               </div>
               <Link to="/salons" className="btn-secondary btn-sm">
                 All salons <ArrowRight size={14} strokeWidth={3} />
