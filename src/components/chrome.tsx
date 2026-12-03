@@ -3,10 +3,9 @@ import { MessageCircle } from "lucide-react";
 import { Logo } from "./bits";
 import { waLink } from "@/lib/format";
 
-// BookKar's own WhatsApp CTAs. Number intentionally unset for now: wa.me with no
-// phone opens WhatsApp with the message pre-filled and the sender picks the chat.
-// To pin a number later, set BOOKKAR_WA (international digits, e.g. "923001234567").
-export const BOOKKAR_WA = "";
+// BookKar's own WhatsApp CTAs (hero, pricing, footer, empty states, support).
+// To change the number, set BOOKKAR_WA (international digits, no "+").
+export const BOOKKAR_WA = "923256179931";
 export const bookKarWaLink = (text: string) =>
   BOOKKAR_WA ? waLink(BOOKKAR_WA, text) : `https://wa.me/?text=${encodeURIComponent(text)}`;
 
