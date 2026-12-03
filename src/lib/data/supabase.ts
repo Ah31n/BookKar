@@ -1,7 +1,7 @@
 // Data layer implementation #2: Supabase (PostgreSQL + Auth + RLS).
 // All access rules are enforced server-side by supabase/schema.sql.
 import { createClient } from "@supabase/supabase-js";
-import { DataError, type DataApi, type Session } from "./types";
+import { DataError, type DataApi, type OwnerAccount, type Service, type Session } from "./types";
 import { addDays, todayK, weekday, WEEKDAYS, slotsFor, karachiNow } from "../time";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -39,6 +39,26 @@ async function profileFromUser(user: { id: string; email?: string }): Promise<Se
   if (error) boom(error);
   if (!data) return null;
   return { email: user.email || "", role: data.role === "admin" ? "admin" : "owner", salonId: data.salon_id ?? null };
+}
+
+// calls the admin-auth edge function with the admin's session JWT (server
+// verifies the caller is an admin before touching auth)
+async function invokeAdminAuth(payload: Record<string, unknown>): Promise<any> {
+  const c = client();
+  const { data: sessData } = await c.auth.getSession();
+  const token = sessData?.session?.access_token;
+  const res = await fetch(`${url}/functions/v1/admin-auth`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      apikey: key!,
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) boom({ message: json?.error || `admin-auth failed (${res.status})` });
+  return json;
 }
 
 export const supabaseImpl: DataApi = {
@@ -83,7 +103,6 @@ export const supabaseImpl: DataApi = {
       const svc = services.filter((x) => x.salon_id === s.id);
       return {
         ...s,
-        rating: Number(s.rating),
         off_days: s.off_days || [],
         services_count: svc.length,
         from_price: svc.length ? Math.min(...svc.map((x) => x.price_pkr)) : null,
@@ -111,7 +130,7 @@ export const supabaseImpl: DataApi = {
       if (r.error) boom(r.error);
       services = r.data || [];
     }
-    return { salon: { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] }, services, open };
+    return { salon: { ...salon, off_days: salon.off_days || [] }, services, open };
   },
 
   async getSlots(salonId, date) {
@@ -193,7 +212,7 @@ export const supabaseImpl: DataApi = {
         client().from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("status", "pending")
       ),
     };
-    return { salon: { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] }, stats, today: kd };
+    return { salon: { ...salon, off_days: salon.off_days || [] }, stats, today: kd };
   },
 
   async listOwnerBookings(p) {
@@ -246,7 +265,7 @@ export const supabaseImpl: DataApi = {
     if (error) boom(error);
     const { data: salon, error: e2 } = await client().from("salons").select("*").eq("id", prof.salonId!).maybeSingle();
     if (e2 || !salon) boom(e2);
-    return { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] };
+    return { ...salon, off_days: salon.off_days || [] };
   },
 
   async adminStats() {
@@ -303,7 +322,7 @@ export const supabaseImpl: DataApi = {
     if (e2) boom(e2);
     const cmap: Record<string, number> = {};
     for (const r of counts || []) cmap[r.salon_id] = (cmap[r.salon_id] || 0) + 1;
-    return (salons || []).map((s: any) => ({ ...s, rating: Number(s.rating), off_days: s.off_days || [], bookings_this_month: cmap[s.id] || 0 }));
+    return (salons || []).map((s: any) => ({ ...s, off_days: s.off_days || [], bookings_this_month: cmap[s.id] || 0 }));
   },
 
   async adminAddSalon(payload) {
@@ -325,6 +344,46 @@ export const supabaseImpl: DataApi = {
   },
   async adminDeleteSalon(id) {
     const { error } = await client().rpc("admin_delete_salon", { p_salon: id });
+    if (error) boom(error);
+  },
+
+  // ---------- owner accounts (via admin-auth edge function, admin-only) ----------
+  async adminListOwners(salonId) {
+    const j = await invokeAdminAuth({ action: "list", salon_id: salonId });
+    return (j?.owners ?? []) as OwnerAccount[];
+  },
+
+  async adminCreateOwner(salonId, email, password) {
+    await invokeAdminAuth({ action: "create", salon_id: salonId, email, password });
+  },
+
+  async adminResetOwnerPassword(userId, password) {
+    await invokeAdminAuth({ action: "reset", user_id: userId, password });
+  },
+
+  async adminRevokeOwner(rowId) {
+    await invokeAdminAuth({ action: "revoke", row_id: rowId });
+  },
+
+  async adminListServices(salonId) {
+    const { data, error } = await client().from("services").select("*").eq("salon_id", salonId).order("category").order("name");
+    if (error) boom(error);
+    return (data || []) as Service[];
+  },
+
+  async adminAddService(salonId, s) {
+    const { data, error } = await client().rpc("admin_add_service", { p_salon: salonId, p_name: s.name, p_price: s.price_pkr, p_mins: s.duration_mins, p_category: s.category });
+    if (error) boom(error);
+    return (Array.isArray(data) ? data[0] : data) as Service;
+  },
+
+  async adminUpdateService(id, patch) {
+    const { error } = await client().rpc("admin_update_service", { p_service: id, p_patch: patch });
+    if (error) boom(error);
+  },
+
+  async adminDeleteService(id) {
+    const { error } = await client().rpc("admin_delete_service", { p_service: id });
     if (error) boom(error);
   },
   async adminRecentBookings(salonId) {

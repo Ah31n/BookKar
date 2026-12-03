@@ -7,7 +7,7 @@ import { useToast } from "@/components/Toast";
 import { useOwner, ShareLinkCard } from "./OwnerLayout";
 import { dataApi, type Salon } from "@/lib/data";
 import { pkr, phoneMask, waLink } from "@/lib/format";
-import { AREAS, minutesToLabel } from "@/lib/time";
+import { AREAS, HOUR_OPTS, minutesToLabel } from "@/lib/time";
 import { bookKarWaLink } from "@/components/chrome";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,6 @@ const ACCENTS = [
 ];
 
 const DAY_OPTS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => minutesToLabel((6 + i) * 60)); // 06:00 AM → 11:00 PM
 
 export default function OwnerSettings() {
   const { salon, reload } = useOwner();

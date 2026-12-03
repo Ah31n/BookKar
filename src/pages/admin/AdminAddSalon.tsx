@@ -6,7 +6,7 @@ import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { dataApi } from "@/lib/data";
 import { phoneMask, phoneValid, slugify } from "@/lib/format";
-import { AREAS, CATEGORIES } from "@/lib/time";
+import { AREAS, CATEGORIES, HOUR_OPTS } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 const ACCENTS = ["#FF5400", "#034102", "#D9FF3D", "#FFC2D1", "#111111"];
@@ -31,6 +31,8 @@ export default function AdminAddSalon() {
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [phone, setPhone] = useState("");
+  const [openTime, setOpenTime] = useState("10:00 AM");
+  const [closeTime, setCloseTime] = useState("08:00 PM");
   const [accent, setAccent] = useState(ACCENTS[0]);
   const [photo, setPhoto] = useState(PHOTO_COLORS[0]);
   const [services, setServices] = useState<SvcRow[]>([emptySvc(), emptySvc(), emptySvc()]);
@@ -67,6 +69,8 @@ export default function AdminAddSalon() {
         phone: phone.replace(/\D/g, ""),
         accent_color: accent,
         photo_color: photo,
+        open_time: openTime,
+        close_time: closeTime,
         services: clean.map((s) => ({
           name: s.name.trim(),
           price_pkr: Number(s.price_pkr),
@@ -126,6 +130,24 @@ export default function AdminAddSalon() {
             <div>
               <Label htmlFor="ns-address">Address</Label>
               <Input id="ns-address" placeholder="Shop 4, Main Blvd, Lahore" value={address} onChange={(e) => setAddress(e.target.value)} />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="ns-open">Open time</Label>
+                <Select id="ns-open" className="num" value={openTime} onChange={(e) => setOpenTime(e.target.value)}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ns-close">Close time</Label>
+                <Select id="ns-close" className="num" value={closeTime} onChange={(e) => setCloseTime(e.target.value)}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

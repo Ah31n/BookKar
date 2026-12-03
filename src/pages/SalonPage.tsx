@@ -6,7 +6,7 @@ import {
   ChevronLeft, BadgeCheck, PartyPopper, Phone,
 } from "lucide-react";
 import {
-  FadeUp, Stagger, StaggerItem, Tape, CategoryBadge, RatingBadge, Confetti, EmptyState, TakenStrike, Sticker,
+  FadeUp, Stagger, StaggerItem, Tape, CategoryBadge, Confetti, EmptyState, TakenStrike, Sticker,
 } from "@/components/bits";
 import { Card, Input, Label, Textarea, Skeleton, Button } from "@/components/ui/core";
 import { useToast } from "@/components/Toast";
@@ -221,7 +221,6 @@ export default function SalonPage() {
             <span className="pill bg-white text-ink">
               <MapPin size={11} strokeWidth={3} /> {salon.area}
             </span>
-            <RatingBadge rating={salon.rating} className="bg-lime text-ink" />
             <span className="pill bg-white/15 text-paper">{salon.open_time} – {salon.close_time}</span>
           </div>
           <p className="mt-3 max-w-lg text-[14px] font-medium text-paper/85">{salon.address}</p>

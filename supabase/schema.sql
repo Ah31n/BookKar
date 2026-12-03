@@ -20,7 +20,6 @@ create table if not exists public.salons (
   whatsapp_number text not null default '',
   photo_color text not null default '#034102',   -- header block color
   accent_color text not null default '#FF5400',
-  rating numeric(2,1) not null default 4.9,      -- display badge on public page
   open_time text not null default '10:00 AM',
   close_time text not null default '08:00 PM',
   off_days text[] not null default '{}',
@@ -76,7 +75,7 @@ create table if not exists public.admin_logs (
   id uuid primary key default gen_random_uuid(),
   admin_action text not null,
   salon_id uuid references public.salons(id) on delete set null,
-  note text not null default '',
+  note text default '',
   created_at timestamptz not null default now()
 );
 
@@ -257,7 +256,8 @@ declare v_salon public.salons; v_svc jsonb;
 begin
   perform public.admin_assert();
   insert into public.salons (slug, name, area, address, phone, whatsapp_number,
-                             photo_color, accent_color, is_active, is_paid, paid_until)
+                             photo_color, accent_color, open_time, close_time,
+                             is_active, is_paid, paid_until)
   values (
     lower(p_payload->>'slug'),
     p_payload->>'name',
@@ -267,6 +267,8 @@ begin
     coalesce(p_payload->>'whatsapp_number', ''),
     coalesce(p_payload->>'photo_color', '#034102'),
     coalesce(p_payload->>'accent_color', '#FF5400'),
+    coalesce(p_payload->>'open_time', '10:00 AM'),
+    coalesce(p_payload->>'close_time', '08:00 PM'),
     true, true, date_trunc('month', public.karachi_date())::date + interval '1 month'
   )
   returning * into v_salon;
@@ -298,7 +300,9 @@ begin
     phone           = coalesce(p_patch->>'phone', phone),
     whatsapp_number = coalesce(p_patch->>'whatsapp_number', whatsapp_number),
     accent_color    = coalesce(p_patch->>'accent_color', accent_color),
-    slug            = coalesce(p_patch->>'slug', slug)
+    slug            = coalesce(p_patch->>'slug', slug),
+    open_time       = coalesce(p_patch->>'open_time', open_time),
+    close_time      = coalesce(p_patch->>'close_time', close_time)
   where id = p_salon;
   insert into public.admin_logs (admin_action, salon_id, note)
   values ('edit_salon', p_salon, 'Details updated');

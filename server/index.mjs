@@ -176,7 +176,7 @@ app.param("id", (req, res, next, id) => {
   next();
 });
 
-const salonShape = (s) => ({ ...s, off_days: s.off_days || [], rating: Number(s.rating) });
+const salonShape = (s) => ({ ...s, off_days: s.off_days || [] });
 
 // ---------- AUTH ----------
 app.post("/api/auth/login", ah(async (req, res) => {
@@ -480,7 +480,7 @@ app.get("/api/admin/salons", ah(async (req, res) => {
 app.post("/api/admin/salons", ah(async (req, res) => {
   const user = await requireAdmin(req, res);
   if (!user) return;
-  const { name, slug, area, address, whatsapp_number, phone, accent_color, photo_color, services } = req.body || {};
+  const { name, slug, area, address, whatsapp_number, phone, accent_color, photo_color, open_time, close_time, services } = req.body || {};
   if (!name || !String(name).trim()) return res.status(400).json({ error: "INVALID", message: "Name required" });
   const finalSlug = slugify(slug || name);
   if (!finalSlug) return res.status(400).json({ error: "INVALID", message: "Slug required" });
@@ -497,10 +497,12 @@ app.post("/api/admin/salons", ah(async (req, res) => {
   }
   const kd = karachiNow().date;
   const nextMonth1 = addDays(kd.slice(0, 8) + "01", 31).slice(0, 8) + "01";
+  const openT = String(open_time || "10:00 AM").trim();
+  const closeT = String(close_time || "08:00 PM").trim();
   const rows = await q(
-    `insert into salons (slug, name, area, address, phone, whatsapp_number, photo_color, accent_color, is_active, is_paid, paid_until)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,true,true,$9) returning *`,
-    [finalSlug, String(name).trim(), area, String(address || ""), phone ? normPhone(phone) || "" : "", normPhone(whatsapp_number), photo_color || "#034102", accent_color || "#FF5400", nextMonth1]
+    `insert into salons (slug, name, area, address, phone, whatsapp_number, photo_color, accent_color, open_time, close_time, is_active, is_paid, paid_until)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,true,$11) returning *`,
+    [finalSlug, String(name).trim(), area, String(address || ""), phone ? normPhone(phone) || "" : "", normPhone(whatsapp_number), photo_color || "#034102", accent_color || "#FF5400", openT, closeT, nextMonth1]
   );
   for (const s of svc) {
     await q(`insert into services (salon_id, name, price_pkr, duration_mins, category) values ($1,$2,$3,$4,$5)`,
@@ -535,7 +537,7 @@ app.patch("/api/admin/salons/:id", ah(async (req, res) => {
       await q(`insert into admin_logs (admin_action, salon_id, note) values ('mark_unpaid', $1, 'Marked unpaid')`, [req.params.id]);
     }
   }
-  const allowed = ["name", "area", "address", "phone", "whatsapp_number", "accent_color", "slug"];
+  const allowed = ["name", "area", "address", "phone", "whatsapp_number", "accent_color", "slug", "open_time", "close_time"];
   const fields = [];
   const params = [];
   for (const key of allowed) {
@@ -562,6 +564,119 @@ app.delete("/api/admin/salons/:id", ah(async (req, res) => {
   if (!rows[0]) return res.status(404).json({ error: "NOT_FOUND", message: "Salon not found" });
   await q(`delete from salons where id = $1`, [req.params.id]);
   await q(`insert into admin_logs (admin_action, salon_id, note) values ('delete_salon', null, $1)`, [`Deleted salon ${rows[0].name}`]);
+  res.json({ ok: true });
+}));
+
+// ---------- ADMIN: owner accounts (create login, reset password, list, revoke) ----------
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const localHash = (pw) => crypto.createHash("sha256").update("bookkar-local|" + String(pw)).digest("hex");
+
+app.get("/api/admin/owners", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const { salon_id } = req.query;
+  if (!salon_id) return res.status(400).json({ error: "INVALID", message: "salon_id required" });
+  const rows = await q(
+    `select so.id, so.user_id, so.salon_id, so.role, u.email
+     from salon_owners so join local_auth_users u on u.id = so.user_id
+     where so.salon_id = $1 and so.role = 'owner' order by u.email`,
+    [salon_id]
+  );
+  res.json({ owners: rows });
+}));
+
+app.post("/api/admin/owners", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const { salon_id, email, password } = req.body || {};
+  if (!salon_id) return res.status(400).json({ error: "INVALID", message: "salon_id required" });
+  if (!EMAIL_RE.test(String(email || ""))) return res.status(400).json({ error: "INVALID", message: "Valid email required" });
+  if (!password || String(password).length < 6) return res.status(400).json({ error: "INVALID", message: "Password min 6 chars" });
+  const salon = await q(`select id from salons where id = $1`, [salon_id]);
+  if (!salon[0]) return res.status(404).json({ error: "NOT_FOUND", message: "Salon not found" });
+  const users = await q(
+    `insert into local_auth_users (email, password_hash, role) values ($1, $2, 'owner')
+     on conflict (email) do update set role = 'owner' returning id, email`,
+    [String(email).toLowerCase(), localHash(password)]
+  );
+  const u = users[0];
+  const existing = await q(`select id from salon_owners where user_id = $1 and salon_id = $2`, [u.id, salon_id]);
+  if (!existing[0]) {
+    const inserted = await q(`insert into salon_owners (user_id, salon_id, role) values ($1,$2,'owner') returning id`, [u.id, salon_id]);
+    await q(`insert into admin_logs (admin_action, salon_id, note) values ('create_owner', $1, $2)`, [salon_id, `Owner login created for ${u.email}`]);
+    res.json({ user: { id: u.id, email: u.email }, rowId: inserted[0].id });
+  } else {
+    res.json({ user: { id: u.id, email: u.email }, rowId: existing[0].id });
+  }
+}));
+
+app.post("/api/admin/owners/reset", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const { user_id, password } = req.body || {};
+  if (!user_id) return res.status(400).json({ error: "INVALID", message: "user_id required" });
+  if (!password || String(password).length < 6) return res.status(400).json({ error: "INVALID", message: "Password min 6 chars" });
+  const rows = await q(`update local_auth_users set password_hash = $1 where id = $2 returning email`, [localHash(password), user_id]);
+  if (!rows[0]) return res.status(404).json({ error: "NOT_FOUND", message: "User not found" });
+  res.json({ ok: true });
+}));
+
+app.delete("/api/admin/owners/:rowId", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const rows = await q(`delete from salon_owners where id = $1 and role = 'owner' returning salon_id`, [req.params.rowId]);
+  if (!rows[0]) return res.status(404).json({ error: "NOT_FOUND", message: "Owner link not found" });
+  await q(`insert into admin_logs (admin_action, salon_id, note) values ('revoke_owner', $1, 'Owner access revoked')`, [rows[0].salon_id]);
+  res.json({ ok: true });
+}));
+
+// ---------- ADMIN: full services control ----------
+app.get("/api/admin/salons/:id/services", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const rows = await q(`select * from services where salon_id = $1 order by category, name`, [req.params.id]);
+  res.json({ services: rows });
+}));
+
+app.post("/api/admin/salons/:id/services", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const { name, price_pkr, duration_mins, category } = req.body || {};
+  if (!String(name || "").trim()) return res.status(400).json({ error: "INVALID", message: "Name required" });
+  if (!Number.isInteger(Number(price_pkr)) || Number(price_pkr) < 0) return res.status(400).json({ error: "INVALID", message: "Price invalid" });
+  if (!Number.isInteger(Number(duration_mins)) || Number(duration_mins) <= 0) return res.status(400).json({ error: "INVALID", message: "Duration invalid" });
+  if (!CATEGORIES.includes(category)) return res.status(400).json({ error: "INVALID", message: "Category invalid" });
+  const rows = await q(
+    `insert into services (salon_id, name, price_pkr, duration_mins, category) values ($1,$2,$3,$4,$5) returning *`,
+    [req.params.id, String(name).trim(), Number(price_pkr), Number(duration_mins), category]
+  );
+  res.json({ service: rows[0] });
+}));
+
+app.patch("/api/admin/services/:id", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const patch = req.body || {};
+  const sets = [];
+  const params = [];
+  const push = (col, val) => { params.push(val); sets.push(`${col} = $${params.length}`); };
+  if ("name" in patch) { if (!String(patch.name).trim()) return res.status(400).json({ error: "INVALID", message: "Name required" }); push("name", String(patch.name).trim()); }
+  if ("price_pkr" in patch) { if (!Number.isInteger(Number(patch.price_pkr)) || Number(patch.price_pkr) < 0) return res.status(400).json({ error: "INVALID", message: "Price invalid" }); push("price_pkr", Number(patch.price_pkr)); }
+  if ("duration_mins" in patch) { if (!Number.isInteger(Number(patch.duration_mins)) || Number(patch.duration_mins) <= 0) return res.status(400).json({ error: "INVALID", message: "Duration invalid" }); push("duration_mins", Number(patch.duration_mins)); }
+  if ("category" in patch) { if (!CATEGORIES.includes(patch.category)) return res.status(400).json({ error: "INVALID", message: "Category invalid" }); push("category", patch.category); }
+  if ("is_active" in patch) push("is_active", !!patch.is_active);
+  if (!sets.length) return res.status(400).json({ error: "INVALID", message: "Nothing to update" });
+  params.push(req.params.id);
+  const rows = await q(`update services set ${sets.join(", ")} where id = $${params.length} returning *`, params);
+  if (!rows[0]) return res.status(404).json({ error: "NOT_FOUND", message: "Service not found" });
+  res.json({ service: rows[0] });
+}));
+
+app.delete("/api/admin/services/:id", ah(async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const rows = await q(`delete from services where id = $1 returning salon_id, name`, [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ error: "NOT_FOUND", message: "Service not found" });
   res.json({ ok: true });
 }));
 

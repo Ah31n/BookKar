@@ -3,6 +3,8 @@
 
 export const TZ = "Asia/Karachi";
 export const SLOT_STEP = 45;
+// hour dropdown options for opening/closing pickers (owner settings + admin forms)
+export const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => minutesToLabel((6 + i) * 60)); // 06:00 AM → 11:00 PM
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const WEEKDAYS_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const AREAS = ["DHA Phase 5", "DHA Phase 6", "Johar Town", "Bahria Town", "Gulberg"];

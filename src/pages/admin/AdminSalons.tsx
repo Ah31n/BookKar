@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Pencil, BadgeDollarSign, Pause, Play, Trash2, Plus } from "lucide-react";
+import { ExternalLink, Pencil, BadgeDollarSign, Pause, Play, Trash2, Plus, Users, Scissors, Check } from "lucide-react";
 import { Card, Skeleton, Input, Select, Label, Button } from "@/components/ui/core";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
-import { dataApi, type SalonRow } from "@/lib/data";
+import { dataApi, type OwnerAccount, type SalonRow, type Service } from "@/lib/data";
+import { CATEGORIES, HOUR_OPTS } from "@/lib/time";
 import { pkr, phoneMask, slugify } from "@/lib/format";
 import { AREAS, humanDate, todayK } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,21 @@ export default function AdminSalons() {
   const [editSalon, setEditSalon] = useState<SalonRow | null>(null);
   const [deleteSalon, setDeleteSalon] = useState<SalonRow | null>(null);
   const [editForm, setEditForm] = useState<Record<string, string>>({});
+
+  // owner accounts per salon
+  const [loginsSalon, setLoginsSalon] = useState<SalonRow | null>(null);
+  const [owners, setOwners] = useState<OwnerAccount[] | null>(null);
+  const [owEmail, setOwEmail] = useState("");
+  const [owPass, setOwPass] = useState("");
+  const [resetFor, setResetFor] = useState<string | null>(null);
+  const [resetVal, setResetVal] = useState("");
+  const [armRevoke, setArmRevoke] = useState<string | null>(null);
+
+  // full services control per salon
+  const [svcSalon, setSvcSalon] = useState<SalonRow | null>(null);
+  const [svcList, setSvcList] = useState<Service[] | null>(null);
+  const [svcDrafts, setSvcDrafts] = useState<Record<string, Partial<Service>>>({});
+  const [svcNew, setSvcNew] = useState({ name: "", price_pkr: "", duration_mins: "30", category: CATEGORIES[0] as string });
 
   const load = useCallback(() => {
     dataApi
@@ -81,6 +97,8 @@ export default function AdminSalons() {
           whatsapp_number: editForm.whatsapp_number,
           phone: editForm.phone,
           accent_color: editForm.accent_color,
+          open_time: editForm.open_time,
+          close_time: editForm.close_time,
         }),
       "Saved ✓"
     );
@@ -93,6 +111,107 @@ export default function AdminSalons() {
     setDeleteSalon(null);
   };
 
+  // ---------- owner logins ----------
+  const loadOwners = async (salonId: string) => {
+    setOwners(null);
+    try {
+      setOwners(await dataApi.adminListOwners(salonId));
+    } catch (e: any) {
+      toast(e?.message || "Could not load owner logins", "error");
+      setOwners([]);
+    }
+  };
+
+  const openLogins = (s: SalonRow) => {
+    setLoginsSalon(s);
+    setOwEmail("");
+    setOwPass("");
+    setResetFor(null);
+    setArmRevoke(null);
+    loadOwners(s.id);
+  };
+
+  const createOwner = async () => {
+    if (!loginsSalon) return;
+    if (!owEmail.trim()) return toast("Owner email is required", "error");
+    if (owPass.length < 6) return toast("Password min 6 chars", "error");
+    await withBusy(loginsSalon.id, () => dataApi.adminCreateOwner(loginsSalon.id, owEmail.trim(), owPass), "Owner login created ✓");
+    setOwEmail("");
+    setOwPass("");
+    loadOwners(loginsSalon.id);
+  };
+
+  const resetOwner = async (u: OwnerAccount) => {
+    if (resetVal.length < 6) return toast("New password min 6 chars", "error");
+    await withBusy(u.id, () => dataApi.adminResetOwnerPassword(u.user_id, resetVal), `Password reset for ${u.email ?? "owner"} ✓`);
+    setResetFor(null);
+    setResetVal("");
+  };
+
+  const revokeOwner = async (u: OwnerAccount) => {
+    if (armRevoke !== u.id) {
+      setArmRevoke(u.id);
+      return;
+    }
+    await withBusy(u.id, () => dataApi.adminRevokeOwner(u.id), "Owner access revoked");
+    setArmRevoke(null);
+    if (loginsSalon) loadOwners(loginsSalon.id);
+  };
+
+  // ---------- services control ----------
+  const loadServices = async (salonId: string) => {
+    setSvcList(null);
+    try {
+      setSvcList(await dataApi.adminListServices(salonId));
+    } catch (e: any) {
+      toast(e?.message || "Could not load services", "error");
+      setSvcList([]);
+    }
+  };
+
+  const openServices = (s: SalonRow) => {
+    setSvcSalon(s);
+    setSvcDrafts({});
+    setSvcNew({ name: "", price_pkr: "", duration_mins: "30", category: CATEGORIES[0] as string });
+    loadServices(s.id);
+  };
+
+  const setDraft = (id: string, patch: Partial<Service>) =>
+    setSvcDrafts((d) => ({ ...d, [id]: { ...(d[id] || {}), ...patch } }));
+
+  const saveDraft = async (s: Service) => {
+    const d = svcDrafts[s.id];
+    if (!d) return;
+    await withBusy(s.id, () => dataApi.adminUpdateService(s.id, d), "Saved ✓");
+    setSvcDrafts((dr) => {
+      const n = { ...dr };
+      delete n[s.id];
+      return n;
+    });
+    if (svcSalon) loadServices(svcSalon.id);
+  };
+
+  const removeService = async (s: Service) => {
+    await withBusy(s.id, () => dataApi.adminDeleteService(s.id), "Service deleted");
+    if (svcSalon) loadServices(svcSalon.id);
+  };
+
+  const addService = async () => {
+    if (!svcSalon) return;
+    if (!svcNew.name.trim()) return toast("Service name is required", "error");
+    if (!Number(svcNew.price_pkr) || Number(svcNew.price_pkr) < 0) return toast("Price is invalid", "error");
+    if (!Number(svcNew.duration_mins) || Number(svcNew.duration_mins) <= 0) return toast("Duration is invalid", "error");
+    await withBusy(
+      svcSalon.id,
+      async () => {
+        await dataApi.adminAddService(svcSalon.id, { name: svcNew.name.trim(), price_pkr: Number(svcNew.price_pkr), duration_mins: Number(svcNew.duration_mins), category: svcNew.category });
+      },
+      "Service added ✓"
+    );
+    setSvcNew({ name: "", price_pkr: "", duration_mins: "30", category: CATEGORIES[0] as string });
+    loadServices(svcSalon.id);
+  };
+
   const openEdit = (s: SalonRow) => {
     setEditSalon(s);
     setEditForm({
@@ -103,6 +222,8 @@ export default function AdminSalons() {
       whatsapp_number: s.whatsapp_number,
       phone: s.phone,
       accent_color: s.accent_color,
+      open_time: s.open_time,
+      close_time: s.close_time,
     });
   };
 
@@ -175,6 +296,12 @@ export default function AdminSalons() {
                           <button onClick={() => openEdit(s)} className={actBtn} title="Edit salon">
                             <Pencil size={13} /> Edit
                           </button>
+                          <button onClick={() => openLogins(s)} className={actBtn} title="Owner logins">
+                            <Users size={13} /> Logins
+                          </button>
+                          <button onClick={() => openServices(s)} className={actBtn} title="Manage services">
+                            <Scissors size={13} /> Services
+                          </button>
                           <button onClick={() => markPaid(s, !s.is_paid)} className={cn(actBtn, s.is_paid ? "" : "bg-lime")} title={s.is_paid ? "Mark unpaid" : "Mark paid"}>
                             <BadgeDollarSign size={13} /> {s.is_paid ? "Unmark" : "Mark Paid"}
                           </button>
@@ -228,6 +355,12 @@ export default function AdminSalons() {
                     </Link>
                     <button onClick={() => openEdit(s)} className={cn(actBtn, "justify-center")}>
                       <Pencil size={13} /> Edit
+                    </button>
+                    <button onClick={() => openLogins(s)} className={cn(actBtn, "justify-center")}>
+                      <Users size={13} /> Logins
+                    </button>
+                    <button onClick={() => openServices(s)} className={cn(actBtn, "justify-center")}>
+                      <Scissors size={13} /> Services
                     </button>
                     <button onClick={() => markPaid(s, !s.is_paid)} className={cn(actBtn, "justify-center", !s.is_paid && "bg-lime")}>
                       <BadgeDollarSign size={13} /> {s.is_paid ? "Mark Unpaid" : "Mark Paid"}
@@ -297,6 +430,24 @@ export default function AdminSalons() {
                 <Input id="ed-phone" className="num" inputMode="tel" value={phoneMask(editForm.phone || "")} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} />
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="ed-open">Open time</Label>
+                <Select id="ed-open" className="num" value={editForm.open_time || ""} onChange={(e) => setEditForm({ ...editForm, open_time: e.target.value })}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ed-close">Close time</Label>
+                <Select id="ed-close" className="num" value={editForm.close_time || ""} onChange={(e) => setEditForm({ ...editForm, close_time: e.target.value })}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               <DialogClose asChild>
                 <Button variant="secondary">Cancel</Button>
@@ -321,6 +472,130 @@ export default function AdminSalons() {
             <Button onClick={doDelete} className="bg-[#B3261E]">
               <Trash2 size={15} /> Delete forever
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Owner logins */}
+      <Dialog open={!!loginsSalon} onOpenChange={(o) => !o && setLoginsSalon(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogTitle>Owner logins — "{loginsSalon?.name}"</DialogTitle>
+          <DialogDescription>
+            Create the account this salon owner uses at /login. WhatsApp them the email + password — they change it after first login.
+          </DialogDescription>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr,170px,auto]">
+            <Input placeholder="owner email" inputMode="email" value={owEmail} onChange={(e) => setOwEmail(e.target.value)} />
+            <Input placeholder="password (min 6)" value={owPass} onChange={(e) => setOwPass(e.target.value)} />
+            <Button onClick={createOwner} disabled={busyId === loginsSalon?.id}>
+              <Plus size={14} /> Create login
+            </Button>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {owners === null ? (
+              <Skeleton className="h-16" />
+            ) : owners.length === 0 ? (
+              <p className="rounded-xl border-2 border-dashed border-ink/30 bg-white/60 px-4 py-6 text-center text-[13px] font-semibold text-ink/60">
+                No owner logins yet — create one above.
+              </p>
+            ) : (
+              owners.map((u) => (
+                <div key={u.id} className="rounded-xl border-2 border-ink bg-white p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="num min-w-0 truncate text-[14px] font-bold">{u.email}</p>
+                    <div className="flex shrink-0 gap-1.5">
+                      <button
+                        onClick={() => {
+                          setResetFor(resetFor === u.id ? null : u.id);
+                          setResetVal("");
+                        }}
+                        className={actBtn}
+                      >
+                        <Pencil size={13} /> Reset
+                      </button>
+                      <button onClick={() => revokeOwner(u)} disabled={busyId === u.id} className={cn(actBtn, "border-[#B3261E] text-[#B3261E]")}>
+                        {armRevoke === u.id ? "Sure?" : "Revoke"}
+                      </button>
+                    </div>
+                  </div>
+                  {resetFor === u.id && (
+                    <div className="mt-2 flex gap-2">
+                      <Input className="num" placeholder="new password (min 6)" value={resetVal} onChange={(e) => setResetVal(e.target.value)} />
+                      <Button onClick={() => resetOwner(u)} disabled={busyId === u.id}>Save</Button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Services control */}
+      <Dialog open={!!svcSalon} onOpenChange={(o) => !o && setSvcSalon(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogTitle>Services — "{svcSalon?.name}"</DialogTitle>
+          <DialogDescription>Full control: edit names, prices, durations, categories — pause or delete. Changes hit the public page instantly.</DialogDescription>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr,90px,70px,110px,auto]">
+            <Input placeholder="Service name" value={svcNew.name} onChange={(e) => setSvcNew({ ...svcNew, name: e.target.value })} />
+            <Input className="num" placeholder="PKR" inputMode="numeric" value={svcNew.price_pkr} onChange={(e) => setSvcNew({ ...svcNew, price_pkr: e.target.value.replace(/\D/g, "") })} />
+            <Input className="num" placeholder="mins" inputMode="numeric" value={svcNew.duration_mins} onChange={(e) => setSvcNew({ ...svcNew, duration_mins: e.target.value.replace(/\D/g, "") })} />
+            <Select value={svcNew.category} onChange={(e) => setSvcNew({ ...svcNew, category: e.target.value })} aria-label="Category">
+              {CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </Select>
+            <Button onClick={addService} disabled={busyId === svcSalon?.id}>
+              <Plus size={14} /> Add
+            </Button>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {svcList === null ? (
+              <Skeleton className="h-16" />
+            ) : svcList.length === 0 ? (
+              <p className="rounded-xl border-2 border-dashed border-ink/30 bg-white/60 px-4 py-6 text-center text-[13px] font-semibold text-ink/60">
+                No services yet — add the first one above.
+              </p>
+            ) : (
+              svcList.map((s) => {
+                const d = svcDrafts[s.id] || {};
+                const cur = { ...s, ...d };
+                const dirty = Object.keys(d).length > 0;
+                return (
+                  <div key={s.id} className={cn("rounded-xl border-2 border-ink bg-white p-3", !cur.is_active && "opacity-70")}>
+                    <div className="grid gap-2 sm:grid-cols-[1fr,100px,80px,110px]">
+                      <Input value={String(cur.name)} onChange={(e) => setDraft(s.id, { name: e.target.value })} aria-label="Service name" />
+                      <Input className="num" inputMode="numeric" value={String(cur.price_pkr)} onChange={(e) => setDraft(s.id, { price_pkr: Number(e.target.value.replace(/\D/g, "")) || 0 })} aria-label="Price" />
+                      <Input className="num" inputMode="numeric" value={String(cur.duration_mins)} onChange={(e) => setDraft(s.id, { duration_mins: Number(e.target.value.replace(/\D/g, "")) || 0 })} aria-label="Duration" />
+                      <Select value={String(cur.category)} onChange={(e) => setDraft(s.id, { category: e.target.value })} aria-label="Category">
+                        {CATEGORIES.map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <label className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-wider text-ink/60">
+                        <Switch checked={cur.is_active} onCheckedChange={(v) => setDraft(s.id, { is_active: v })} aria-label={`Toggle ${s.name}`} />
+                        {cur.is_active ? "Active" : "Hidden from public page"}
+                      </label>
+                      <div className="flex gap-1.5">
+                        {dirty && (
+                          <button onClick={() => saveDraft(s)} disabled={busyId === s.id} className={cn(actBtn, "bg-lime")}>
+                            <Check size={13} /> Save
+                          </button>
+                        )}
+                        <button onClick={() => removeService(s)} disabled={busyId === s.id} className={cn(actBtn, "border-[#B3261E] text-[#B3261E]")} title="Delete service">
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </DialogContent>
       </Dialog>

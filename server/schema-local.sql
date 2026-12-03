@@ -19,7 +19,6 @@ create table if not exists salons (
   whatsapp_number text not null default '',
   photo_color text not null default '#034102',
   accent_color text not null default '#FF5400',
-  rating numeric(2,1) not null default 4.9,
   open_time text not null default '10:00 AM',
   close_time text not null default '08:00 PM',
   off_days text[] not null default '{}',

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Star, Phone, MessageCircle } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
 import type { BookingStatus } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -143,15 +143,6 @@ const CAT_TONE: Record<string, string> = {
 
 export function CategoryBadge({ category, className }: { category: string; className?: string }) {
   return <span className={cn("pill", CAT_TONE[category] || "bg-white text-ink", className)}>{category}</span>;
-}
-
-// ---------- Rating badge ----------
-export function RatingBadge({ rating, className }: { rating: number; className?: string }) {
-  return (
-    <span className={cn("pill bg-lime text-ink", className)} style={{ transform: "rotate(2deg)" }}>
-      <Star size={12} className="fill-ink text-ink" strokeWidth={3} /> {rating.toFixed(1)}
-    </span>
-  );
 }
 
 // ---------- Quick contact buttons ----------
