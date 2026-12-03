@@ -83,7 +83,6 @@ export const supabaseImpl: DataApi = {
       const svc = services.filter((x) => x.salon_id === s.id);
       return {
         ...s,
-        rating: Number(s.rating),
         off_days: s.off_days || [],
         services_count: svc.length,
         from_price: svc.length ? Math.min(...svc.map((x) => x.price_pkr)) : null,
@@ -111,7 +110,7 @@ export const supabaseImpl: DataApi = {
       if (r.error) boom(r.error);
       services = r.data || [];
     }
-    return { salon: { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] }, services, open };
+    return { salon: { ...salon, off_days: salon.off_days || [] }, services, open };
   },
 
   async getSlots(salonId, date) {
@@ -193,7 +192,7 @@ export const supabaseImpl: DataApi = {
         client().from("bookings").select("*", { count: "exact", head: true }).eq("salon_id", prof.salonId).eq("status", "pending")
       ),
     };
-    return { salon: { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] }, stats, today: kd };
+    return { salon: { ...salon, off_days: salon.off_days || [] }, stats, today: kd };
   },
 
   async listOwnerBookings(p) {
@@ -246,7 +245,7 @@ export const supabaseImpl: DataApi = {
     if (error) boom(error);
     const { data: salon, error: e2 } = await client().from("salons").select("*").eq("id", prof.salonId!).maybeSingle();
     if (e2 || !salon) boom(e2);
-    return { ...salon, rating: Number(salon.rating), off_days: salon.off_days || [] };
+    return { ...salon, off_days: salon.off_days || [] };
   },
 
   async adminStats() {
@@ -303,7 +302,7 @@ export const supabaseImpl: DataApi = {
     if (e2) boom(e2);
     const cmap: Record<string, number> = {};
     for (const r of counts || []) cmap[r.salon_id] = (cmap[r.salon_id] || 0) + 1;
-    return (salons || []).map((s: any) => ({ ...s, rating: Number(s.rating), off_days: s.off_days || [], bookings_this_month: cmap[s.id] || 0 }));
+    return (salons || []).map((s: any) => ({ ...s, off_days: s.off_days || [], bookings_this_month: cmap[s.id] || 0 }));
   },
 
   async adminAddSalon(payload) {

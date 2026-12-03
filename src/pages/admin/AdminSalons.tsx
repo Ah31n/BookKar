@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { FadeUp, Tape } from "@/components/bits";
 import { useToast } from "@/components/Toast";
 import { dataApi, type SalonRow } from "@/lib/data";
+import { HOUR_OPTS } from "@/lib/time";
 import { pkr, phoneMask, slugify } from "@/lib/format";
 import { AREAS, humanDate, todayK } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -81,6 +82,8 @@ export default function AdminSalons() {
           whatsapp_number: editForm.whatsapp_number,
           phone: editForm.phone,
           accent_color: editForm.accent_color,
+          open_time: editForm.open_time,
+          close_time: editForm.close_time,
         }),
       "Saved ✓"
     );
@@ -103,6 +106,8 @@ export default function AdminSalons() {
       whatsapp_number: s.whatsapp_number,
       phone: s.phone,
       accent_color: s.accent_color,
+      open_time: s.open_time,
+      close_time: s.close_time,
     });
   };
 
@@ -295,6 +300,24 @@ export default function AdminSalons() {
               <div>
                 <Label htmlFor="ed-phone">Phone</Label>
                 <Input id="ed-phone" className="num" inputMode="tel" value={phoneMask(editForm.phone || "")} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="ed-open">Open time</Label>
+                <Select id="ed-open" className="num" value={editForm.open_time || ""} onChange={(e) => setEditForm({ ...editForm, open_time: e.target.value })}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ed-close">Close time</Label>
+                <Select id="ed-close" className="num" value={editForm.close_time || ""} onChange={(e) => setEditForm({ ...editForm, close_time: e.target.value })}>
+                  {HOUR_OPTS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">

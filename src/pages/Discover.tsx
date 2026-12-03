@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, SearchX, MessageCircle } from "lucide-react";
 import { PublicNav, Footer, bookKarWaLink } from "@/components/chrome";
-import { FadeUp, Stagger, StaggerItem, RatingBadge, EmptyState } from "@/components/bits";
+import { FadeUp, Stagger, StaggerItem, EmptyState } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { dataApi, type SalonCard } from "@/lib/data";
 import { pkr } from "@/lib/format";
@@ -142,7 +142,6 @@ export default function Discover() {
                         <span className="pill relative bg-white text-ink" style={{ transform: "rotate(-2deg)" }}>
                           <MapPin size={11} strokeWidth={3} /> {s.area}
                         </span>
-                        <RatingBadge rating={s.rating} className="bg-lime text-ink" />
                       </div>
                       <div className="flex flex-1 flex-col p-4">
                         <h2 className="font-display text-2xl uppercase">{s.name}</h2>

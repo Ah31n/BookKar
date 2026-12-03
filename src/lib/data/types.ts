@@ -17,7 +17,6 @@ export interface Salon {
   whatsapp_number: string;
   photo_color: string;
   accent_color: string;
-  rating: number;
   open_time: string;
   close_time: string;
   off_days: string[];

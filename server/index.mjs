@@ -176,7 +176,7 @@ app.param("id", (req, res, next, id) => {
   next();
 });
 
-const salonShape = (s) => ({ ...s, off_days: s.off_days || [], rating: Number(s.rating) });
+const salonShape = (s) => ({ ...s, off_days: s.off_days || [] });
 
 // ---------- AUTH ----------
 app.post("/api/auth/login", ah(async (req, res) => {
@@ -480,7 +480,7 @@ app.get("/api/admin/salons", ah(async (req, res) => {
 app.post("/api/admin/salons", ah(async (req, res) => {
   const user = await requireAdmin(req, res);
   if (!user) return;
-  const { name, slug, area, address, whatsapp_number, phone, accent_color, photo_color, services } = req.body || {};
+  const { name, slug, area, address, whatsapp_number, phone, accent_color, photo_color, open_time, close_time, services } = req.body || {};
   if (!name || !String(name).trim()) return res.status(400).json({ error: "INVALID", message: "Name required" });
   const finalSlug = slugify(slug || name);
   if (!finalSlug) return res.status(400).json({ error: "INVALID", message: "Slug required" });
@@ -497,10 +497,12 @@ app.post("/api/admin/salons", ah(async (req, res) => {
   }
   const kd = karachiNow().date;
   const nextMonth1 = addDays(kd.slice(0, 8) + "01", 31).slice(0, 8) + "01";
+  const openT = String(open_time || "10:00 AM").trim();
+  const closeT = String(close_time || "08:00 PM").trim();
   const rows = await q(
-    `insert into salons (slug, name, area, address, phone, whatsapp_number, photo_color, accent_color, is_active, is_paid, paid_until)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,true,true,$9) returning *`,
-    [finalSlug, String(name).trim(), area, String(address || ""), phone ? normPhone(phone) || "" : "", normPhone(whatsapp_number), photo_color || "#034102", accent_color || "#FF5400", nextMonth1]
+    `insert into salons (slug, name, area, address, phone, whatsapp_number, photo_color, accent_color, open_time, close_time, is_active, is_paid, paid_until)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,true,$11) returning *`,
+    [finalSlug, String(name).trim(), area, String(address || ""), phone ? normPhone(phone) || "" : "", normPhone(whatsapp_number), photo_color || "#034102", accent_color || "#FF5400", openT, closeT, nextMonth1]
   );
   for (const s of svc) {
     await q(`insert into services (salon_id, name, price_pkr, duration_mins, category) values ($1,$2,$3,$4,$5)`,
@@ -535,7 +537,7 @@ app.patch("/api/admin/salons/:id", ah(async (req, res) => {
       await q(`insert into admin_logs (admin_action, salon_id, note) values ('mark_unpaid', $1, 'Marked unpaid')`, [req.params.id]);
     }
   }
-  const allowed = ["name", "area", "address", "phone", "whatsapp_number", "accent_color", "slug"];
+  const allowed = ["name", "area", "address", "phone", "whatsapp_number", "accent_color", "slug", "open_time", "close_time"];
   const fields = [];
   const params = [];
   for (const key of allowed) {
