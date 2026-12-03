@@ -99,7 +99,7 @@ export default function OwnerSettings() {
       </FadeUp>
 
       <FadeUp delay={0.05}>
-        <Card className="p-5">
+        <Card data-tour="tour-settings" className="p-5">
           <h2 className="font-display text-xl uppercase">Salon details</h2>
           <div className="mt-4 grid gap-4">
             <div>
@@ -213,7 +213,7 @@ export default function OwnerSettings() {
       </FadeUp>
 
       <FadeUp delay={0.09}>
-        <Card className="flex flex-col items-start justify-between gap-3 bg-deepgreen p-5 text-paper sm:flex-row sm:items-center">
+        <Card data-tour="tour-billing" className="flex flex-col items-start justify-between gap-3 bg-deepgreen p-5 text-paper sm:flex-row sm:items-center">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-widest text-paper/60">Billing</p>
             <p className="num mt-1 text-[15px] font-bold">

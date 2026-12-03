@@ -104,7 +104,7 @@ export default function OwnerToday() {
 
       {/* stats mini */}
       <FadeUp delay={0.05}>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div data-tour="tour-stats" className="flex flex-col gap-3 sm:flex-row">
           <StatMini label="Today's bookings" value={stats.today} tone="bg-white" tilt="tilt-a" />
           <StatMini label="This week" value={stats.week} tone="bg-softpink" tilt="tilt-b" tape />
           <StatMini label="Pending" value={stats.pending} tone="bg-lime" tilt="tilt-c" />
@@ -112,6 +112,7 @@ export default function OwnerToday() {
       </FadeUp>
 
       {/* timeline */}
+      <div data-tour="tour-timeline">
       {bookings === null ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
@@ -196,6 +197,7 @@ export default function OwnerToday() {
           </AnimatePresence>
         </div>
       )}
+      </div>
 
       {/* WhatsApp preview dialog */}
       <Dialog open={!!dialog} onOpenChange={(o) => !o && setDialog(null)}>
