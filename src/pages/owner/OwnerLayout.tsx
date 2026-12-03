@@ -4,6 +4,7 @@ import {
   CalendarDays, ClipboardList, Scissors, Settings as SettingsIcon, Share2, ExternalLink, LogOut, Scissors as SalonIcon, MessageCircle, HelpCircle,
 } from "lucide-react";
 import OwnerTour, { startOwnerTour } from "@/components/OwnerTour";
+import PaymentWall from "./PaymentWall";
 import { Logo, Tape } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { useToast } from "@/components/Toast";
@@ -179,6 +180,12 @@ export default function OwnerLayout() {
         )}
 
         <main className="container-bk py-6 lg:py-8">
+          {/* payment wall — soft: checkout card on every screen until BookKar verifies payment */}
+          {!salon.is_paid && (
+            <div className="mb-6">
+              <PaymentWall />
+            </div>
+          )}
           <Outlet context={{ reload }} />
         </main>
 
