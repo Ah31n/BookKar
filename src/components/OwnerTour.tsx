@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils";
 
 // Self-guided tour for salon owners. Walks the whole interface (Today →
 // Bookings → Services → Settings), navigating between tabs automatically.
-// Shown once after login; replayable any time via the Guide button
-// (event "bookkar:owner-tour") or until the flag below is cleared.
+// Auto-starts ONLY on the owner's first login on this device; replayable any
+// time via the Guide button (event "bookkar:owner-tour"). Clear the flag
+// (localStorage bk_owner_tour_done) to see it again automatically.
 
 const FLAG = "bk_owner_tour_done";
 const EVENT = "bookkar:owner-tour";
@@ -121,7 +122,10 @@ export default function OwnerTour() {
     setRect(null);
   }, []);
 
-  // auto-start once after login (flag unset), and replay via Guide button event
+  // auto-start ONLY on the owner's first login on this device. The flag is
+  // written the moment the tour opens, so abandoning it early (refresh,
+  // Escape, Skip) never triggers it again on later logins. The Guide button
+  // replays it on demand.
   useEffect(() => {
     let seen = false;
     try {
@@ -129,7 +133,16 @@ export default function OwnerTour() {
     } catch {
       seen = false;
     }
-    const t = seen ? 0 : window.setTimeout(() => go(0), 700);
+    const t = seen
+      ? 0
+      : window.setTimeout(() => {
+          try {
+            localStorage.setItem(FLAG, new Date().toISOString());
+          } catch {
+            /* private mode — nothing persisted, tour retries next login */
+          }
+          go(0);
+        }, 700);
     const onEvent = () => go(0);
     window.addEventListener(EVENT, onEvent);
     return () => {
