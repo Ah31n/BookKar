@@ -46,7 +46,7 @@ export function Footer() {
           <div>
             <Logo light size="text-3xl" />
             <p className="mt-3 max-w-sm text-[15px] font-medium text-paper/80">
-              Book in 30 seconds. No app. No calls. No missed customers.
+              Book in 30 seconds. Confirm on WhatsApp.
             </p>
             <p className="mt-2 text-[13px] text-paper/60">
               Made in Lahore ·{" "}
@@ -78,7 +78,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 border-t border-paper/20 pt-5 text-[12px] text-paper/50">
-          © {new Date().getFullYear()} BookKar · Lahore, Pakistan · 7,000 PKR/mo · Month to month, no contract
+          © {new Date().getFullYear()} BookKar · All rights reserved
         </div>
       </div>
     </footer>

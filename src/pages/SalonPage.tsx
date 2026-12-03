@@ -408,7 +408,7 @@ export default function SalonPage() {
       <button onClick={submit} disabled={!canSubmit || submitting} className={cn("mt-4 w-full", canSubmit ? "btn-primary" : "btn-secondary")}>
         <MessageCircle size={16} strokeWidth={3} /> {submitting ? "Booking…" : "Confirm on WhatsApp"}
       </button>
-      <p className="mt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink/60">No app · No account · No login</p>
+      <p className="mt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink/60">Naam aur phone — bas</p>
     </>
   );
 
