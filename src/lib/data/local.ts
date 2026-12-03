@@ -128,6 +128,41 @@ export const localImpl: DataApi = {
   async adminDeleteSalon(id) {
     await req(`/api/admin/salons/${id}`, { method: "DELETE" });
   },
+
+  async adminListOwners(salonId) {
+    const r = await req<{ owners: any[] }>(`/api/admin/owners?salon_id=${encodeURIComponent(salonId)}`);
+    return r.owners;
+  },
+
+  async adminCreateOwner(salonId, email, password) {
+    await req("/api/admin/owners", { method: "POST", body: JSON.stringify({ salon_id: salonId, email, password }) });
+  },
+
+  async adminResetOwnerPassword(userId, password) {
+    await req("/api/admin/owners/reset", { method: "POST", body: JSON.stringify({ user_id: userId, password }) });
+  },
+
+  async adminRevokeOwner(rowId) {
+    await req(`/api/admin/owners/${rowId}`, { method: "DELETE" });
+  },
+
+  async adminListServices(salonId) {
+    const r = await req<{ services: any[] }>(`/api/admin/salons/${salonId}/services`);
+    return r.services;
+  },
+
+  async adminAddService(salonId, s) {
+    const r = await req<{ service: any }>(`/api/admin/salons/${salonId}/services`, { method: "POST", body: JSON.stringify(s) });
+    return r.service;
+  },
+
+  async adminUpdateService(id, patch) {
+    await req(`/api/admin/services/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+  },
+
+  async adminDeleteService(id) {
+    await req(`/api/admin/services/${id}`, { method: "DELETE" });
+  },
   async adminRecentBookings(salonId) {
     const q = salonId ? `?salon_id=${salonId}` : "";
     const r = await req<{ bookings: any[] }>(`/api/admin/bookings${q}`);

@@ -90,6 +90,14 @@ export interface SalonRow extends Salon {
   bookings_this_month: number;
 }
 
+export interface OwnerAccount {
+  id: string; // salon_owners row id
+  user_id: string;
+  salon_id: string;
+  role: string;
+  email: string | null;
+}
+
 export interface SlotsInfo {
   booked: string[];
   closed: boolean;
@@ -145,6 +153,14 @@ export interface DataApi {
   adminSetActive(id: string, active: boolean): Promise<void>;
   adminSetPaid(id: string, paid: boolean): Promise<void>;
   adminDeleteSalon(id: string): Promise<void>;
+  adminListOwners(salonId: string): Promise<OwnerAccount[]>;
+  adminCreateOwner(salonId: string, email: string, password: string): Promise<void>;
+  adminResetOwnerPassword(userId: string, password: string): Promise<void>;
+  adminRevokeOwner(rowId: string): Promise<void>;
+  adminListServices(salonId: string): Promise<Service[]>;
+  adminAddService(salonId: string, s: { name: string; price_pkr: number; duration_mins: number; category: string }): Promise<Service>;
+  adminUpdateService(id: string, patch: Partial<Service>): Promise<void>;
+  adminDeleteService(id: string): Promise<void>;
   adminRecentBookings(salonId?: string): Promise<BookingWithSalon[]>;
   adminLogs(): Promise<AdminLog[]>;
 }
