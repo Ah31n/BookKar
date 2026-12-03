@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
-  CalendarDays, ClipboardList, Scissors, Settings as SettingsIcon, Share2, ExternalLink, LogOut, Scissors as SalonIcon, MessageCircle,
+  CalendarDays, ClipboardList, Scissors, Settings as SettingsIcon, Share2, ExternalLink, LogOut, Scissors as SalonIcon, MessageCircle, HelpCircle,
 } from "lucide-react";
+import OwnerTour, { startOwnerTour } from "@/components/OwnerTour";
+import PaymentWall from "./PaymentWall";
 import { Logo, Tape } from "@/components/bits";
 import { Card, Skeleton } from "@/components/ui/core";
 import { useToast } from "@/components/Toast";
@@ -115,7 +117,7 @@ export default function OwnerLayout() {
         {/* top bar */}
         <header className="halftone-paper border-b-2 border-ink bg-deepgreen text-paper">
           <div className="container-bk py-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div data-tour="tour-header" className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Link to="/" aria-label="BookKar home">
                   <Logo light size="text-lg" />
@@ -139,6 +141,9 @@ export default function OwnerLayout() {
                 <Link to={`/s/${salon.slug}`} target="_blank" className="btn-lime btn-sm">
                   <ExternalLink size={14} strokeWidth={3} /> View My Page
                 </Link>
+                <button onClick={startOwnerTour} className="btn-secondary btn-sm" title="Replay the dashboard guide">
+                  <HelpCircle size={14} strokeWidth={3} /> Guide
+                </button>
                 <button onClick={logout} className="icon-btn border-paper/40 bg-paper/10 text-paper hover:bg-paper/20" aria-label="Logout" title="Logout">
                   <LogOut size={16} />
                 </button>
@@ -175,6 +180,12 @@ export default function OwnerLayout() {
         )}
 
         <main className="container-bk py-6 lg:py-8">
+          {/* payment wall — soft: checkout card on every screen until BookKar verifies payment */}
+          {!salon.is_paid && (
+            <div className="mb-6">
+              <PaymentWall />
+            </div>
+          )}
           <Outlet context={{ reload }} />
         </main>
 
@@ -199,6 +210,9 @@ export default function OwnerLayout() {
             ))}
           </div>
         </nav>
+
+        {/* self-guided dashboard tutorial (first login + Guide button replay) */}
+        <OwnerTour />
       </div>
     </OwnerCtx.Provider>
   );

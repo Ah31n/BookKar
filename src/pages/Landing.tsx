@@ -81,14 +81,11 @@ export default function Landing() {
             </FadeUp>
             <FadeUp delay={0.1}>
               <p className="mt-5 max-w-md text-[16px] font-medium leading-relaxed text-paper/85">
-                Customers book in 30 seconds from your Instagram bio. No missed calls. No app download.
+                Customers book in 30 seconds from your Instagram bio — the booking lands straight in your dashboard.
               </p>
             </FadeUp>
             <FadeUp delay={0.15}>
               <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link to="/salons" className="btn-lime">
-                  See Live Demo Salons <ArrowRight size={16} strokeWidth={3} />
-                </Link>
                 <a
                   href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
                   target="_blank"
@@ -129,12 +126,12 @@ export default function Landing() {
           <span className="pill sticker-cut bg-softpink text-ink" style={{ transform: "rotate(-3deg)" }}>
             How it works
           </span>
-          <h2 className="headline misprint mt-4 text-4xl md:text-5xl">3 steps. Zero phone calls.</h2>
+          <h2 className="headline misprint mt-4 text-4xl md:text-5xl">3 steps. Bas.</h2>
         </FadeUp>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
             { n: "01", icon: <Link2 size={22} strokeWidth={2.5} />, title: "Share your link in bio", text: "You get bookkar.pk/s/your-salon. Put it in your Instagram bio. Done.", tone: "bg-white", tilt: "tilt-a" },
-            { n: "02", icon: <MousePointerClick size={22} strokeWidth={2.5} />, title: "Customer picks service + time", text: "They tap a service, pick a free slot, enter name + phone. No app, no account.", tone: "bg-lime", tilt: "tilt-b" },
+            { n: "02", icon: <MousePointerClick size={22} strokeWidth={2.5} />, title: "Customer picks service + time", text: "They tap a service, pick a free slot, enter name + phone.", tone: "bg-lime", tilt: "tilt-b" },
             { n: "03", icon: <MessageCircle size={22} strokeWidth={2.5} />, title: "You confirm on WhatsApp", text: "Booking lands in your dashboard. One tap opens WhatsApp to confirm.", tone: "bg-softpink", tilt: "tilt-c" },
           ].map((s, i) => (
             <FadeUp key={s.n} delay={i * 0.06}>
@@ -158,10 +155,7 @@ export default function Landing() {
           <FadeUp>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="pill sticker-cut bg-lime text-ink" style={{ transform: "rotate(2deg)" }}>
-                  Live demos
-                </span>
-                <h2 className="headline misprint mt-4 text-4xl md:text-5xl">Try it like a customer</h2>
+                <h2 className="headline misprint text-4xl md:text-5xl">Try it like a customer</h2>
               </div>
               <Link to="/salons" className="btn-secondary btn-sm">
                 All salons <ArrowRight size={14} strokeWidth={3} />
@@ -176,8 +170,8 @@ export default function Landing() {
             ) : salons.length === 0 ? (
               <EmptyState
                 icon={<Store size={26} strokeWidth={2.5} />}
-                title="New salons joining soon"
-                sub="Get BookKar to be first in your area."
+                title="No salons live yet"
+                sub="Apna salon BookKar par le aayein."
                 action={
                   <a
                     href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
@@ -329,11 +323,11 @@ export default function Landing() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: <CalendarCheck size={20} strokeWidth={2.5} />, t: "Today view", d: "All of today's bookings on one timeline, sorted by time.", tilt: "tilt-a" },
-              { icon: <MessageCircle size={20} strokeWidth={2.5} />, t: "WhatsApp confirm", d: "Confirm, cancel or remind with one tap — wa.me deep links, no API needed.", tilt: "tilt-b" },
-              { icon: <SlidersHorizontal size={20} strokeWidth={2.5} />, t: "Price changes in 30 seconds", d: "Edit any price or duration from your phone. Live instantly.", tilt: "tilt-c" },
-              { icon: <InfinityIcon size={20} strokeWidth={2.5} />, t: "Unlimited bookings", d: "No per-booking fees. Ever.", tilt: "tilt-d" },
+              { icon: <MessageCircle size={20} strokeWidth={2.5} />, t: "WhatsApp confirm", d: "Confirm, cancel or remind with one tap.", tilt: "tilt-b" },
+              { icon: <SlidersHorizontal size={20} strokeWidth={2.5} />, t: "Price changes in 30 seconds", d: "Edit any price or duration from your phone.", tilt: "tilt-c" },
+              { icon: <InfinityIcon size={20} strokeWidth={2.5} />, t: "Unlimited bookings", d: "No per-booking fees.", tilt: "tilt-d" },
               { icon: <Link2 size={20} strokeWidth={2.5} />, t: "Your own link", d: "bookkar.pk/s/your-salon — works in your Instagram bio.", tilt: "tilt-e" },
-              { icon: <LifeBuoy size={20} strokeWidth={2.5} />, t: "Support on WhatsApp", d: "Real humans in Lahore. Same-day replies.", tilt: "tilt-a" },
+              { icon: <LifeBuoy size={20} strokeWidth={2.5} />, t: "Support on WhatsApp", d: "Message us on WhatsApp — replies from Lahore.", tilt: "tilt-a" },
             ].map((f, i) => (
               <FadeUp key={f.t} delay={i * 0.05}>
                 <div className={`flex gap-4 rounded-2xl border-2 border-paper/25 bg-paper/5 p-5 transition-colors hover:bg-paper/10 ${f.tilt}`}>
@@ -359,10 +353,10 @@ export default function Landing() {
         </FadeUp>
         <div className="mt-10 max-w-3xl space-y-4">
           {[
-            { q: "Do customers need an app?", a: "No. They open your link, pick a service and a time, done — right in the browser. No app, no account, no password." },
+            { q: "Do customers need an app?", a: "No. They open your link, pick a service and a time, done — right in the browser." },
             { q: "How do I get paid?", a: "Customers pay you directly — cash, JazzCash or Easypaisa. BookKar charges only your monthly fee (7,000 PKR), paid by JazzCash/Easypaisa/Bank transfer." },
             { q: "Can I change prices?", a: "Yes — open your dashboard, tap the price, type the new one. It's live on your page in 30 seconds." },
-            { q: "What if it doesn't work?", a: "Month to month. No contract. Cancel next month on WhatsApp and stop paying. We don't lock anyone in." },
+            { q: "What if it doesn't work?", a: "Month to month. Cancel on WhatsApp and stop paying." },
           ].map((f, i) => (
             <FadeUp key={f.q} delay={i * 0.04}>
               <Card className={TILTS[i % 3]}>

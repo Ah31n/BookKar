@@ -55,7 +55,7 @@ export default function Discover() {
             </span>
             <h1 className="headline mt-4 text-4xl md:text-6xl">Book. Best salon. Abhi.</h1>
             <p className="mt-3 max-w-lg text-[15px] font-medium text-paper/80">
-              Real salons across Lahore. Pick one, pick a time — 30 seconds, no calls.
+              Salons across Lahore. Pick one, pick a time — bas 30 seconds.
             </p>
           </FadeUp>
         </div>
@@ -101,7 +101,7 @@ export default function Discover() {
               <EmptyState
                 icon={<SearchX size={26} strokeWidth={2.5} />}
                 title="No salons live yet"
-                sub="New salons join every week — salons ko BookKar par le aayein."
+                sub="Apna salon BookKar par le aayein."
                 action={
                   <a
                     href={bookKarWaLink("Hi BookKar! I want BookKar for my salon.")}
@@ -117,7 +117,7 @@ export default function Discover() {
               <EmptyState
                 icon={<SearchX size={26} strokeWidth={2.5} />}
                 title="No salons here yet"
-                sub="Try another area or service — new salons join every week."
+                sub="Try another area or service."
                 action={
                   <button
                     className="btn-secondary btn-sm"

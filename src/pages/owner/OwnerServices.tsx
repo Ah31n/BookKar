@@ -102,6 +102,7 @@ export default function OwnerServices() {
         </div>
       </FadeUp>
 
+      <div data-tour="tour-services">
       {services === null ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
@@ -189,6 +190,7 @@ export default function OwnerServices() {
           </AnimatePresence>
         </div>
       )}
+      </div>
 
       {/* Add service dialog */}
       <Dialog open={showAdd} onOpenChange={setShowAdd}>

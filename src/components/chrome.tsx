@@ -3,10 +3,9 @@ import { MessageCircle } from "lucide-react";
 import { Logo } from "./bits";
 import { waLink } from "@/lib/format";
 
-// BookKar's own WhatsApp CTAs. Number intentionally unset for now: wa.me with no
-// phone opens WhatsApp with the message pre-filled and the sender picks the chat.
-// To pin a number later, set BOOKKAR_WA (international digits, e.g. "923001234567").
-export const BOOKKAR_WA = "";
+// BookKar's own WhatsApp CTAs (hero, pricing, footer, empty states, support).
+// To change the number, set BOOKKAR_WA (international digits, no "+").
+export const BOOKKAR_WA = "923256179931";
 export const bookKarWaLink = (text: string) =>
   BOOKKAR_WA ? waLink(BOOKKAR_WA, text) : `https://wa.me/?text=${encodeURIComponent(text)}`;
 
@@ -46,7 +45,7 @@ export function Footer() {
           <div>
             <Logo light size="text-3xl" />
             <p className="mt-3 max-w-sm text-[15px] font-medium text-paper/80">
-              Book in 30 seconds. No app. No calls. No missed customers.
+              Book in 30 seconds. Confirm on WhatsApp.
             </p>
             <p className="mt-2 text-[13px] text-paper/60">
               Made in Lahore ·{" "}
@@ -78,7 +77,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 border-t border-paper/20 pt-5 text-[12px] text-paper/50">
-          © {new Date().getFullYear()} BookKar · Lahore, Pakistan · 7,000 PKR/mo · Month to month, no contract
+          © {new Date().getFullYear()} BookKar · All rights reserved
         </div>
       </div>
     </footer>

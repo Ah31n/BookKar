@@ -57,7 +57,7 @@ export default function OwnerBookings() {
 
       {/* filters */}
       <FadeUp delay={0.04}>
-        <Card className="grid gap-3 p-4 sm:grid-cols-[1fr,180px,180px,auto]">
+        <Card data-tour="tour-filters" className="grid gap-3 p-4 sm:grid-cols-[1fr,180px,180px,auto]">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/60" />
             <Input className="pl-9" placeholder="Search name, phone, service…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search bookings" />

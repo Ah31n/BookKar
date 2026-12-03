@@ -88,7 +88,7 @@ export default function AdminAddSalon() {
     <div className="mx-auto max-w-2xl space-y-6">
       <FadeUp>
         <h1 className="headline text-3xl md:text-4xl">Add New Salon</h1>
-        <p className="text-[13px] font-semibold text-ink/70">Live instantly on /salons with its own booking page.</p>
+        <p className="text-[13px] font-semibold text-ink/70">Salon appears on /salons with its own booking page.</p>
       </FadeUp>
 
       <FadeUp delay={0.04}>
